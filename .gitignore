@@ -1,0 +1,9 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+
+# personal data exports
+PUSH_*
+data/
+*.db
