@@ -1,0 +1,20 @@
+# systemd unit for the home server. Installed by deploy.sh to /etc/systemd/system/overload.service.
+# Listens on localhost only; Tailscale (`tailscale serve`) is the only way in.
+[Unit]
+Description=Overload training app (API + web)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=__USER__
+WorkingDirectory=__HOME__/overload/app/api
+Environment=OVERLOAD_DB_URL=sqlite:///__HOME__/overload/data/overload.db
+Environment=OVERLOAD_WEB_DIR=__HOME__/overload/app/app/dist
+# Optional: ANTHROPIC_API_KEY=... for the AI features (or run `ant auth login` as this user).
+EnvironmentFile=-__HOME__/overload/overload.env
+ExecStart=__HOME__/overload/venv/bin/uvicorn overload_api.serve:app --host 127.0.0.1 --port 8000 --proxy-headers
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

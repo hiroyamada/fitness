@@ -7,3 +7,4 @@
 PUSH_*
 data/
 *.db
+deploy/.requirements.txt

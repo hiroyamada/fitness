@@ -1,4 +1,4 @@
-.PHONY: install api app web ios test lint typecheck gen-client check eval
+.PHONY: install api app web ios test lint typecheck gen-client check eval web-build deploy
 
 install:            ## install Python and JS deps
 	cd api && uv sync
@@ -12,6 +12,12 @@ app:                ## start Metro / Expo dev server
 
 web:                ## preview in a browser (no simulator needed; no haptics/native tabs)
 	cd app && npx expo start --web --port 8082
+
+web-build:          ## static web build in app/dist (the API serves it at / via overload_api.serve)
+	cd app && rm -rf dist && npx expo export -p web
+
+deploy:             ## build and ship API + web to the home server (see deploy/deploy.sh)
+	deploy/deploy.sh
 
 ios:                ## build and run a dev build on the iOS simulator
 	cd app && npx expo run:ios

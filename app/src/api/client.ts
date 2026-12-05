@@ -1,5 +1,6 @@
 import Constants from 'expo-constants';
 import createClient from 'openapi-fetch';
+import { Platform } from 'react-native';
 
 import type { components, paths } from './schema';
 
@@ -7,12 +8,15 @@ import type { components, paths } from './schema';
  * Typed client generated from the FastAPI OpenAPI schema.
  * Regenerate after changing the API: `make gen-client` from the repo root.
  *
- * The simulator and web reach the Mac at localhost. A physical phone needs the Mac's LAN IP,
- * so we derive it from the Metro host the app was loaded from.
+ * - EXPO_PUBLIC_API_URL wins (e.g. the home server: https://<host>.ts.net/api).
+ * - The built web app is served by the API server itself, which mounts the API under /api.
+ * - In development the simulator and web reach the Mac at localhost; a physical phone needs the
+ *   Mac's LAN IP, so we derive it from the Metro host the app was loaded from.
  */
 function apiBaseUrl(): string {
   const fromEnv = process.env.EXPO_PUBLIC_API_URL;
   if (fromEnv) return fromEnv;
+  if (Platform.OS === 'web' && !__DEV__) return `${window.location.origin}/api`;
   const host = Constants.expoConfig?.hostUri?.split(':')[0] ?? 'localhost';
   return `http://${host}:8000`;
 }
