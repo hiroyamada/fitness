@@ -1,0 +1,1144 @@
+[
+ {
+  "id": "barbell-bench-press",
+  "name": "Barbell Bench Press",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "front_delts",
+   "triceps"
+  ],
+  "equipment": "barbell",
+  "pattern": "h_push",
+  "is_compound": true,
+  "load_increment_kg": 2.5,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "dumbbell-bench-press",
+  "name": "Dumbbell Bench Press",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "front_delts",
+   "triceps"
+  ],
+  "equipment": "dumbbell",
+  "pattern": "h_push",
+  "is_compound": true,
+  "load_increment_kg": 2.0,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "machine-chest-press",
+  "name": "Machine Chest Press",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "front_delts",
+   "triceps"
+  ],
+  "equipment": "machine",
+  "pattern": "h_push",
+  "is_compound": true,
+  "load_increment_kg": 2.5,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "push-up",
+  "name": "Push-up",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "front_delts",
+   "triceps"
+  ],
+  "equipment": "bodyweight",
+  "pattern": "h_push",
+  "is_compound": true,
+  "load_increment_kg": 2.5,
+  "is_bodyweight": true,
+  "is_timed": false
+ },
+ {
+  "id": "barbell-incline-bench-press",
+  "name": "Barbell Incline Bench Press",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "front_delts",
+   "triceps"
+  ],
+  "equipment": "barbell",
+  "pattern": "incline_push",
+  "is_compound": true,
+  "load_increment_kg": 2.5,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "dumbbell-incline-bench-press",
+  "name": "Dumbbell Incline Bench Press",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "front_delts",
+   "triceps"
+  ],
+  "equipment": "dumbbell",
+  "pattern": "incline_push",
+  "is_compound": true,
+  "load_increment_kg": 2.0,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "flat-dumbbell-fly",
+  "name": "Flat Dumbbell Fly",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "front_delts"
+  ],
+  "equipment": "dumbbell",
+  "pattern": "chest_iso",
+  "is_compound": false,
+  "load_increment_kg": 2.0,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "incline-dumbbell-fly",
+  "name": "Incline Dumbbell Fly",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "front_delts"
+  ],
+  "equipment": "dumbbell",
+  "pattern": "chest_iso",
+  "is_compound": false,
+  "load_increment_kg": 2.0,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "cable-middle-fly",
+  "name": "Cable Middle Fly",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "front_delts"
+  ],
+  "equipment": "cable",
+  "pattern": "chest_iso",
+  "is_compound": false,
+  "load_increment_kg": 2.5,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "machine-fly",
+  "name": "Machine Fly",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "front_delts"
+  ],
+  "equipment": "machine",
+  "pattern": "chest_iso",
+  "is_compound": false,
+  "load_increment_kg": 2.5,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "machine-seated-shoulder-press",
+  "name": "Machine Seated Shoulder Press",
+  "primary_muscle": "front_delts",
+  "secondary_muscles": [
+   "side_delts",
+   "triceps"
+  ],
+  "equipment": "machine",
+  "pattern": "v_push",
+  "is_compound": true,
+  "load_increment_kg": 2.5,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "dumbbell-seated-press",
+  "name": "Dumbbell Seated Press",
+  "primary_muscle": "front_delts",
+  "secondary_muscles": [
+   "side_delts",
+   "triceps"
+  ],
+  "equipment": "dumbbell",
+  "pattern": "v_push",
+  "is_compound": true,
+  "load_increment_kg": 2.0,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "dumbbell-standing-overhead-press",
+  "name": "Dumbbell Standing Overhead Press",
+  "primary_muscle": "front_delts",
+  "secondary_muscles": [
+   "side_delts",
+   "triceps"
+  ],
+  "equipment": "dumbbell",
+  "pattern": "v_push",
+  "is_compound": true,
+  "load_increment_kg": 2.0,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "barbell-seated-overhead-press",
+  "name": "Barbell Seated Overhead Press",
+  "primary_muscle": "front_delts",
+  "secondary_muscles": [
+   "side_delts",
+   "triceps"
+  ],
+  "equipment": "barbell",
+  "pattern": "v_push",
+  "is_compound": true,
+  "load_increment_kg": 2.5,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "barbell-standing-overhead-press",
+  "name": "Barbell Standing Overhead Press",
+  "primary_muscle": "front_delts",
+  "secondary_muscles": [
+   "side_delts",
+   "triceps"
+  ],
+  "equipment": "barbell",
+  "pattern": "v_push",
+  "is_compound": true,
+  "load_increment_kg": 2.5,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "dumbbell-lateral-raise",
+  "name": "Dumbbell Lateral Raise",
+  "primary_muscle": "side_delts",
+  "secondary_muscles": [],
+  "equipment": "dumbbell",
+  "pattern": "side_delt",
+  "is_compound": false,
+  "load_increment_kg": 1.0,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "cable-lateral-raise",
+  "name": "Cable Lateral Raise",
+  "primary_muscle": "side_delts",
+  "secondary_muscles": [],
+  "equipment": "cable",
+  "pattern": "side_delt",
+  "is_compound": false,
+  "load_increment_kg": 1.25,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "cable-y-raise",
+  "name": "Cable Y-raise",
+  "primary_muscle": "side_delts",
+  "secondary_muscles": [
+   "rear_delts"
+  ],
+  "equipment": "cable",
+  "pattern": "side_delt",
+  "is_compound": false,
+  "load_increment_kg": 1.25,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "dumbbell-incline-rear-lateral-raise",
+  "name": "Dumbbell Incline Rear Lateral Raise",
+  "primary_muscle": "rear_delts",
+  "secondary_muscles": [
+   "upper_back"
+  ],
+  "equipment": "dumbbell",
+  "pattern": "rear_delt",
+  "is_compound": false,
+  "load_increment_kg": 1.0,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "dumbbell-bent-over-rear-delt-fly",
+  "name": "Dumbbell Bent Over Rear Delt Fly",
+  "primary_muscle": "rear_delts",
+  "secondary_muscles": [
+   "upper_back"
+  ],
+  "equipment": "dumbbell",
+  "pattern": "rear_delt",
+  "is_compound": false,
+  "load_increment_kg": 1.0,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "face-pulls",
+  "name": "Face Pulls",
+  "primary_muscle": "rear_delts",
+  "secondary_muscles": [
+   "upper_back"
+  ],
+  "equipment": "cable",
+  "pattern": "rear_delt",
+  "is_compound": false,
+  "load_increment_kg": 2.5,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "machine-reverse-fly",
+  "name": "Machine Reverse Fly",
+  "primary_muscle": "rear_delts",
+  "secondary_muscles": [
+   "upper_back"
+  ],
+  "equipment": "machine",
+  "pattern": "rear_delt",
+  "is_compound": false,
+  "load_increment_kg": 2.5,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "cable-pushdown-with-rope",
+  "name": "Cable Pushdown (with Rope)",
+  "primary_muscle": "triceps",
+  "secondary_muscles": [],
+  "equipment": "cable",
+  "pattern": "triceps",
+  "is_compound": false,
+  "load_increment_kg": 2.5,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "dumbbell-lying-triceps-extension",
+  "name": "Dumbbell Lying Triceps Extension",
+  "primary_muscle": "triceps",
+  "secondary_muscles": [],
+  "equipment": "dumbbell",
+  "pattern": "triceps",
+  "is_compound": false,
+  "load_increment_kg": 1.0,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "dumbbell-seated-triceps-extension",
+  "name": "Dumbbell Seated Triceps Extension",
+  "primary_muscle": "triceps",
+  "secondary_muscles": [],
+  "equipment": "dumbbell",
+  "pattern": "triceps",
+  "is_compound": false,
+  "load_increment_kg": 2.0,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "cable-overhead-triceps-extension-with-rope",
+  "name": "Cable Overhead Triceps Extension (with Rope)",
+  "primary_muscle": "triceps",
+  "secondary_muscles": [],
+  "equipment": "cable",
+  "pattern": "triceps",
+  "is_compound": false,
+  "load_increment_kg": 2.5,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "cable-one-arm-overhead-triceps-extension",
+  "name": "Cable One Arm Overhead Triceps Extension",
+  "primary_muscle": "triceps",
+  "secondary_muscles": [],
+  "equipment": "cable",
+  "pattern": "triceps",
+  "is_compound": false,
+  "load_increment_kg": 1.25,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "machine-triceps-extension",
+  "name": "Machine Triceps Extension",
+  "primary_muscle": "triceps",
+  "secondary_muscles": [],
+  "equipment": "machine",
+  "pattern": "triceps",
+  "is_compound": false,
+  "load_increment_kg": 2.5,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "machine-lat-pulldown",
+  "name": "Machine Lat Pulldown",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "biceps",
+   "upper_back"
+  ],
+  "equipment": "machine",
+  "pattern": "v_pull",
+  "is_compound": true,
+  "load_increment_kg": 2.5,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "cable-wide-grip-lat-pulldown",
+  "name": "Cable Wide-Grip Lat Pulldown",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "biceps",
+   "upper_back"
+  ],
+  "equipment": "cable",
+  "pattern": "v_pull",
+  "is_compound": true,
+  "load_increment_kg": 2.5,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "cable-close-grip-lat-pulldown",
+  "name": "Cable Close-Grip Lat Pulldown",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "biceps",
+   "upper_back"
+  ],
+  "equipment": "cable",
+  "pattern": "v_pull",
+  "is_compound": true,
+  "load_increment_kg": 2.5,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "cable-one-arm-lat-pulldown",
+  "name": "Cable One Arm Lat Pulldown",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "biceps"
+  ],
+  "equipment": "cable",
+  "pattern": "v_pull",
+  "is_compound": true,
+  "load_increment_kg": 1.25,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "pull-up-neutral-grip",
+  "name": "Pull-Up (Neutral Grip)",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "biceps",
+   "upper_back"
+  ],
+  "equipment": "bodyweight",
+  "pattern": "v_pull",
+  "is_compound": true,
+  "load_increment_kg": 2.5,
+  "is_bodyweight": true,
+  "is_timed": false
+ },
+ {
+  "id": "chin-up",
+  "name": "Chin-Up",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "biceps"
+  ],
+  "equipment": "bodyweight",
+  "pattern": "v_pull",
+  "is_compound": true,
+  "load_increment_kg": 2.5,
+  "is_bodyweight": true,
+  "is_timed": false
+ },
+ {
+  "id": "cable-seated-row",
+  "name": "Cable Seated Row",
+  "primary_muscle": "upper_back",
+  "secondary_muscles": [
+   "lats",
+   "biceps",
+   "rear_delts"
+  ],
+  "equipment": "cable",
+  "pattern": "h_pull",
+  "is_compound": true,
+  "load_increment_kg": 2.5,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "machine-seated-row-chest-supported",
+  "name": "Machine Seated Row (Chest Supported)",
+  "primary_muscle": "upper_back",
+  "secondary_muscles": [
+   "lats",
+   "biceps",
+   "rear_delts"
+  ],
+  "equipment": "machine",
+  "pattern": "h_pull",
+  "is_compound": true,
+  "load_increment_kg": 2.5,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "single-arm-dumbbell-row",
+  "name": "Single Arm Dumbbell Row",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "upper_back",
+   "biceps"
+  ],
+  "equipment": "dumbbell",
+  "pattern": "h_pull",
+  "is_compound": true,
+  "load_increment_kg": 2.0,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "dumbbell-incline-row",
+  "name": "Dumbbell Incline Row",
+  "primary_muscle": "upper_back",
+  "secondary_muscles": [
+   "lats",
+   "rear_delts"
+  ],
+  "equipment": "dumbbell",
+  "pattern": "h_pull",
+  "is_compound": true,
+  "load_increment_kg": 2.0,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "barbell-bent-over-row",
+  "name": "Barbell Bent Over Row",
+  "primary_muscle": "upper_back",
+  "secondary_muscles": [
+   "lats",
+   "biceps"
+  ],
+  "equipment": "barbell",
+  "pattern": "h_pull",
+  "is_compound": true,
+  "load_increment_kg": 2.5,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "decline-dumbbell-pullover",
+  "name": "Decline Dumbbell Pullover",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "chest"
+  ],
+  "equipment": "dumbbell",
+  "pattern": "lat_iso",
+  "is_compound": false,
+  "load_increment_kg": 2.0,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "machine-lat-pullover",
+  "name": "Machine Lat Pullover",
+  "primary_muscle": "lats",
+  "secondary_muscles": [],
+  "equipment": "machine",
+  "pattern": "lat_iso",
+  "is_compound": false,
+  "load_increment_kg": 2.5,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "cable-straight-arm-pulldown",
+  "name": "Cable Straight Arm Pulldown",
+  "primary_muscle": "lats",
+  "secondary_muscles": [],
+  "equipment": "cable",
+  "pattern": "lat_iso",
+  "is_compound": false,
+  "load_increment_kg": 2.5,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "dumbbell-curl",
+  "name": "Dumbbell Curl",
+  "primary_muscle": "biceps",
+  "secondary_muscles": [],
+  "equipment": "dumbbell",
+  "pattern": "biceps",
+  "is_compound": false,
+  "load_increment_kg": 1.0,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "dumbbell-hammer-curl",
+  "name": "Dumbbell Hammer Curl",
+  "primary_muscle": "biceps",
+  "secondary_muscles": [],
+  "equipment": "dumbbell",
+  "pattern": "biceps",
+  "is_compound": false,
+  "load_increment_kg": 1.0,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "dumbbell-spider-curl",
+  "name": "Dumbbell Spider Curl",
+  "primary_muscle": "biceps",
+  "secondary_muscles": [],
+  "equipment": "dumbbell",
+  "pattern": "biceps",
+  "is_compound": false,
+  "load_increment_kg": 1.0,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "barbell-preacher-curl",
+  "name": "Barbell Preacher Curl",
+  "primary_muscle": "biceps",
+  "secondary_muscles": [],
+  "equipment": "barbell",
+  "pattern": "biceps",
+  "is_compound": false,
+  "load_increment_kg": 2.5,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "ez-barbell-curl",
+  "name": "EZ Barbell Curl",
+  "primary_muscle": "biceps",
+  "secondary_muscles": [],
+  "equipment": "barbell",
+  "pattern": "biceps",
+  "is_compound": false,
+  "load_increment_kg": 2.5,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "ez-barbell-preacher-curl",
+  "name": "EZ Barbell Preacher Curl",
+  "primary_muscle": "biceps",
+  "secondary_muscles": [],
+  "equipment": "barbell",
+  "pattern": "biceps",
+  "is_compound": false,
+  "load_increment_kg": 2.5,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "cable-one-arm-curl",
+  "name": "Cable One Arm Curl",
+  "primary_muscle": "biceps",
+  "secondary_muscles": [],
+  "equipment": "cable",
+  "pattern": "biceps",
+  "is_compound": false,
+  "load_increment_kg": 1.25,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "cable-curl",
+  "name": "Cable Curl",
+  "primary_muscle": "biceps",
+  "secondary_muscles": [],
+  "equipment": "cable",
+  "pattern": "biceps",
+  "is_compound": false,
+  "load_increment_kg": 2.5,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "leg-press-plate-loaded",
+  "name": "Leg Press (Plate-Loaded)",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes"
+  ],
+  "equipment": "machine",
+  "pattern": "squat",
+  "is_compound": true,
+  "load_increment_kg": 10.0,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "smith-machine-squat",
+  "name": "Smith Machine Squat",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes"
+  ],
+  "equipment": "machine",
+  "pattern": "squat",
+  "is_compound": true,
+  "load_increment_kg": 5.0,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "hack-squat",
+  "name": "Hack Squat",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes"
+  ],
+  "equipment": "machine",
+  "pattern": "squat",
+  "is_compound": true,
+  "load_increment_kg": 5.0,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "barbell-back-squat",
+  "name": "Barbell Back Squat",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes",
+   "adductors"
+  ],
+  "equipment": "barbell",
+  "pattern": "squat",
+  "is_compound": true,
+  "load_increment_kg": 5.0,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "goblet-squat",
+  "name": "Goblet Squat",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes"
+  ],
+  "equipment": "dumbbell",
+  "pattern": "squat",
+  "is_compound": true,
+  "load_increment_kg": 2.0,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "barbell-sumo-squat",
+  "name": "Barbell Sumo Squat",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "adductors",
+   "glutes"
+  ],
+  "equipment": "barbell",
+  "pattern": "squat",
+  "is_compound": true,
+  "load_increment_kg": 5.0,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "bulgarian-split-squat",
+  "name": "Bulgarian Split Squat",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes"
+  ],
+  "equipment": "dumbbell",
+  "pattern": "lunge",
+  "is_compound": true,
+  "load_increment_kg": 2.0,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "walking-lunge",
+  "name": "Walking Lunge",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes"
+  ],
+  "equipment": "dumbbell",
+  "pattern": "lunge",
+  "is_compound": true,
+  "load_increment_kg": 2.0,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "bodyweight-reverse-lunge",
+  "name": "Bodyweight Reverse Lunge",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes"
+  ],
+  "equipment": "bodyweight",
+  "pattern": "lunge",
+  "is_compound": true,
+  "load_increment_kg": 2.0,
+  "is_bodyweight": true,
+  "is_timed": false
+ },
+ {
+  "id": "machine-seated-leg-extension",
+  "name": "Machine Seated Leg Extension",
+  "primary_muscle": "quads",
+  "secondary_muscles": [],
+  "equipment": "machine",
+  "pattern": "knee_ext",
+  "is_compound": false,
+  "load_increment_kg": 2.5,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "sissy-squat",
+  "name": "Sissy Squat",
+  "primary_muscle": "quads",
+  "secondary_muscles": [],
+  "equipment": "bodyweight",
+  "pattern": "knee_ext",
+  "is_compound": false,
+  "load_increment_kg": 2.5,
+  "is_bodyweight": true,
+  "is_timed": false
+ },
+ {
+  "id": "machine-seated-leg-curl",
+  "name": "Machine Seated Leg Curl",
+  "primary_muscle": "hamstrings",
+  "secondary_muscles": [],
+  "equipment": "machine",
+  "pattern": "knee_flex",
+  "is_compound": false,
+  "load_increment_kg": 2.5,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "machine-lying-leg-curl",
+  "name": "Machine Lying Leg Curl",
+  "primary_muscle": "hamstrings",
+  "secondary_muscles": [],
+  "equipment": "machine",
+  "pattern": "knee_flex",
+  "is_compound": false,
+  "load_increment_kg": 2.5,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "machine-standing-leg-curl",
+  "name": "Machine Standing Leg Curl",
+  "primary_muscle": "hamstrings",
+  "secondary_muscles": [],
+  "equipment": "machine",
+  "pattern": "knee_flex",
+  "is_compound": false,
+  "load_increment_kg": 1.25,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "dumbbell-romanian-deadlift",
+  "name": "Dumbbell Romanian Deadlift",
+  "primary_muscle": "hamstrings",
+  "secondary_muscles": [
+   "glutes"
+  ],
+  "equipment": "dumbbell",
+  "pattern": "hinge",
+  "is_compound": true,
+  "load_increment_kg": 2.0,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "barbell-romanian-deadlift",
+  "name": "Barbell Romanian Deadlift",
+  "primary_muscle": "hamstrings",
+  "secondary_muscles": [
+   "glutes"
+  ],
+  "equipment": "barbell",
+  "pattern": "hinge",
+  "is_compound": true,
+  "load_increment_kg": 5.0,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "barbell-deadlift",
+  "name": "Barbell Deadlift",
+  "primary_muscle": "glutes",
+  "secondary_muscles": [
+   "hamstrings",
+   "upper_back",
+   "quads"
+  ],
+  "equipment": "barbell",
+  "pattern": "hinge",
+  "is_compound": true,
+  "load_increment_kg": 5.0,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "cable-pull-through",
+  "name": "Cable Pull Through",
+  "primary_muscle": "glutes",
+  "secondary_muscles": [
+   "hamstrings"
+  ],
+  "equipment": "cable",
+  "pattern": "hinge",
+  "is_compound": true,
+  "load_increment_kg": 2.5,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "barbell-hip-thrust",
+  "name": "Barbell Hip Thrust",
+  "primary_muscle": "glutes",
+  "secondary_muscles": [
+   "hamstrings"
+  ],
+  "equipment": "barbell",
+  "pattern": "glute",
+  "is_compound": true,
+  "load_increment_kg": 5.0,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "dumbbell-glute-bridge",
+  "name": "Dumbbell Glute Bridge",
+  "primary_muscle": "glutes",
+  "secondary_muscles": [
+   "hamstrings"
+  ],
+  "equipment": "dumbbell",
+  "pattern": "glute",
+  "is_compound": false,
+  "load_increment_kg": 2.0,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "machine-standing-hip-extension",
+  "name": "Machine Standing Hip Extension",
+  "primary_muscle": "glutes",
+  "secondary_muscles": [
+   "hamstrings"
+  ],
+  "equipment": "machine",
+  "pattern": "glute",
+  "is_compound": false,
+  "load_increment_kg": 2.5,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "machine-seated-hip-abduction",
+  "name": "Machine Seated Hip Abduction",
+  "primary_muscle": "glutes",
+  "secondary_muscles": [],
+  "equipment": "machine",
+  "pattern": "hip_abd",
+  "is_compound": false,
+  "load_increment_kg": 2.5,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "machine-seated-hip-adduction",
+  "name": "Machine Seated Hip Adduction",
+  "primary_muscle": "adductors",
+  "secondary_muscles": [],
+  "equipment": "machine",
+  "pattern": "hip_add",
+  "is_compound": false,
+  "load_increment_kg": 2.5,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "single-leg-dumbbell-calf-raise-with-block",
+  "name": "Single Leg Dumbbell Calf Raise (with Block)",
+  "primary_muscle": "calves",
+  "secondary_muscles": [],
+  "equipment": "dumbbell",
+  "pattern": "calves",
+  "is_compound": false,
+  "load_increment_kg": 2.0,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "calf-press-on-leg-press",
+  "name": "Calf Press on Leg Press",
+  "primary_muscle": "calves",
+  "secondary_muscles": [],
+  "equipment": "machine",
+  "pattern": "calves",
+  "is_compound": false,
+  "load_increment_kg": 5.0,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "machine-seated-calf-raise",
+  "name": "Machine Seated Calf Raise",
+  "primary_muscle": "calves",
+  "secondary_muscles": [],
+  "equipment": "machine",
+  "pattern": "calves",
+  "is_compound": false,
+  "load_increment_kg": 2.5,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "machine-standing-calf-raise",
+  "name": "Machine Standing Calf Raise",
+  "primary_muscle": "calves",
+  "secondary_muscles": [],
+  "equipment": "machine",
+  "pattern": "calves",
+  "is_compound": false,
+  "load_increment_kg": 5.0,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "hanging-leg-raise",
+  "name": "Hanging Leg Raise",
+  "primary_muscle": "abs",
+  "secondary_muscles": [],
+  "equipment": "bodyweight",
+  "pattern": "core",
+  "is_compound": false,
+  "load_increment_kg": 2.5,
+  "is_bodyweight": true,
+  "is_timed": false
+ },
+ {
+  "id": "front-elbow-plank",
+  "name": "Front Elbow Plank",
+  "primary_muscle": "abs",
+  "secondary_muscles": [],
+  "equipment": "bodyweight",
+  "pattern": "core",
+  "is_compound": false,
+  "load_increment_kg": 2.5,
+  "is_bodyweight": true,
+  "is_timed": true
+ },
+ {
+  "id": "planks",
+  "name": "Planks",
+  "primary_muscle": "abs",
+  "secondary_muscles": [],
+  "equipment": "bodyweight",
+  "pattern": "core",
+  "is_compound": false,
+  "load_increment_kg": 2.5,
+  "is_bodyweight": true,
+  "is_timed": true
+ },
+ {
+  "id": "dead-bug",
+  "name": "Dead Bug",
+  "primary_muscle": "abs",
+  "secondary_muscles": [],
+  "equipment": "bodyweight",
+  "pattern": "core",
+  "is_compound": false,
+  "load_increment_kg": 2.5,
+  "is_bodyweight": true,
+  "is_timed": false
+ },
+ {
+  "id": "decline-crunch",
+  "name": "Decline Crunch",
+  "primary_muscle": "abs",
+  "secondary_muscles": [],
+  "equipment": "bodyweight",
+  "pattern": "core",
+  "is_compound": false,
+  "load_increment_kg": 2.5,
+  "is_bodyweight": true,
+  "is_timed": false
+ },
+ {
+  "id": "machine-seated-crunch",
+  "name": "Machine Seated Crunch",
+  "primary_muscle": "abs",
+  "secondary_muscles": [],
+  "equipment": "machine",
+  "pattern": "core",
+  "is_compound": false,
+  "load_increment_kg": 2.5,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "machine-seated-crunch-with-chest-pad",
+  "name": "Machine Seated Crunch (with Chest Pad)",
+  "primary_muscle": "abs",
+  "secondary_muscles": [],
+  "equipment": "machine",
+  "pattern": "core",
+  "is_compound": false,
+  "load_increment_kg": 2.5,
+  "is_bodyweight": false,
+  "is_timed": false
+ },
+ {
+  "id": "cable-kneeling-crunch",
+  "name": "Cable Kneeling Crunch",
+  "primary_muscle": "abs",
+  "secondary_muscles": [],
+  "equipment": "cable",
+  "pattern": "core",
+  "is_compound": false,
+  "load_increment_kg": 2.5,
+  "is_bodyweight": false,
+  "is_timed": false
+ }
+]

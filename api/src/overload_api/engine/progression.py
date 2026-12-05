@@ -4,6 +4,7 @@ Per exercise, after a session:
 - every working set at the top of the rep range, no easier than target RIR + 1 -> add load
 - any set below the bottom of the range -> a miss; two misses in a row -> back off ~10%
 - otherwise -> keep the load and chase reps
+Unloaded bodyweight/timed work (load 0 with a rep_step) moves the rep range up instead of load.
 """
 
 from __future__ import annotations
@@ -41,6 +42,20 @@ def progress(target: ExerciseTarget, logged: list[LoggedSet]) -> Progression:
     missed = [s for s in working if s.reps < target.rep_min]
 
     if completed_all and all(hit_top(s) for s in working):
+        if target.load_kg == 0 and target.rep_step > 0:
+            step = target.rep_step
+            nxt = replace(
+                target,
+                rep_min=target.rep_min + step,
+                rep_max=target.rep_max + step,
+                consecutive_misses=0,
+            )
+            return Progression(
+                Decision.INCREASE_REPS,
+                nxt,
+                f"All {len(working)} sets hit {target.rep_max} → "
+                f"range moves up to {nxt.rep_min}–{nxt.rep_max}.",
+            )
         new_load = round(target.load_kg + target.load_increment_kg, 3)
         nxt = replace(target, load_kg=new_load, consecutive_misses=0)
         return Progression(

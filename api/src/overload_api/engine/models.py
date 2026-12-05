@@ -31,6 +31,8 @@ class ExerciseTarget:
     sets: int
     load_increment_kg: float = 2.5
     consecutive_misses: int = 0
+    # Bodyweight/timed work with no external load progresses the rep (or seconds) range instead.
+    rep_step: int = 0
 
     def __post_init__(self) -> None:
         if not 0 < self.rep_min <= self.rep_max:
@@ -43,6 +45,7 @@ class ExerciseTarget:
 
 class Decision(StrEnum):
     INCREASE_LOAD = "increase_load"
+    INCREASE_REPS = "increase_reps"
     CHASE_REPS = "chase_reps"
     HOLD = "hold"
     DELOAD = "deload"

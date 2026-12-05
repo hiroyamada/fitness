@@ -1,14 +1,29 @@
-"""FastAPI entry point. Real routes (onboarding, sessions, ...) arrive in milestone 2."""
+"""FastAPI entry point."""
 
 from __future__ import annotations
+
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
+from overload_api.db import SessionLocal
 from overload_api.engine import Decision, ExerciseTarget, LoggedSet, SetType, progress
+from overload_api.routers.api import router
+from overload_api.services.catalog import seed_exercises
 
-app = FastAPI(title="Overload API", version="0.1.0")
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    with SessionLocal() as db:
+        seed_exercises(db)
+    yield
+
+
+app = FastAPI(title="Overload API", version="0.2.0", lifespan=lifespan)
+app.include_router(router)
 
 # Dev only: lets the Expo web preview (a different origin) call the API.
 # Native apps don't send Origin headers, so this doesn't affect them.

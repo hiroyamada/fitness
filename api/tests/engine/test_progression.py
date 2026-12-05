@@ -59,6 +59,18 @@ def test_no_working_sets_holds_plan() -> None:
     assert p.next == T
 
 
+def test_bodyweight_progresses_rep_range() -> None:
+    t = ExerciseTarget(0, 8, 12, 2, 3, rep_step=2)
+    p = progress(t, sets(12, 13, 12, load=0))
+    assert p.decision is Decision.INCREASE_REPS
+    assert (p.next.rep_min, p.next.rep_max, p.next.load_kg) == (10, 14, 0)
+
+
+def test_weighted_bodyweight_still_adds_load() -> None:
+    t = ExerciseTarget(10, 8, 12, 2, 3, rep_step=2)
+    assert progress(t, sets(12, 12, 12, load=10)).decision is Decision.INCREASE_LOAD
+
+
 def test_round_to_increment() -> None:
     assert round_to_increment(54, 2.5) == 52.5
     assert round_to_increment(55, 2.5) == 55
