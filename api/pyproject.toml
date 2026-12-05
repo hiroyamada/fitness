@@ -11,6 +11,7 @@ dependencies = [
     "alembic>=1.20.1",
     "anthropic>=2.17.0",
     "fastapi>=0.165.1",
+    "mcp>=2.3.0",
     "pydantic>=2.14.4",
     "sqlalchemy>=2.1.10",
     "uvicorn[standard]>=0.55.0",
@@ -19,6 +20,8 @@ dependencies = [
 [project.scripts]
 overload-api = "overload_api.main:run"
 overload-import-push = "overload_api.importers.push:main"
+overload-import-plan = "overload_api.importers.plan_csv:main"
+overload-mcp = "overload_api.mcp_server:main"
 
 [build-system]
 requires = ["uv_build>=0.11.32,<0.12.0"]

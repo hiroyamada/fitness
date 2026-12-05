@@ -123,6 +123,8 @@ def today(db: DB) -> TodayOut:
     day = next((d for d in out.days if nxt and d.id == nxt.id), None)
     return TodayOut(
         program_id=p.id,
+        program_name=p.name,
+        adaptive_volume=p.adaptive_volume,
         day=day,
         week=p.current_week,
         mesocycle=p.mesocycle,

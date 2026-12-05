@@ -150,6 +150,7 @@ def start(
                 is_timed=ex.is_timed,
                 is_bodyweight=ex.is_bodyweight,
                 previous=previous_sets(db, ex.id),
+                notes=pe.notes,
             )
         )
 
@@ -381,6 +382,10 @@ def _prs(db: Session, s: WorkoutSession) -> list[PR]:
 def _roll_week(db: Session, program: Program) -> list[str]:
     """Advance the program a week, adjusting per-muscle volume. Returns human notes."""
     notes: list[str] = []
+    if not program.adaptive_volume:
+        # A written plan: sets stay as written; load/reps progress per exercise only.
+        program.current_week += 1
+        return notes
     if is_deload_week(program):
         program.mesocycle += 1
         program.current_week = 1

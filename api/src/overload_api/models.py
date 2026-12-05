@@ -8,7 +8,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import JSON, Boolean, Float, ForeignKey, Integer, String
+from sqlalchemy import JSON, Boolean, Float, ForeignKey, Integer, String, Text, true
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from overload_api.db import Base, UTCDateTime, now
@@ -52,6 +52,11 @@ class Program(Base):
     mesocycle: Mapped[int] = mapped_column(Integer, default=1)
     current_week: Mapped[int] = mapped_column(Integer, default=1)
     weeks_per_mesocycle: Mapped[int] = mapped_column(Integer, default=5)  # last is deload
+    name: Mapped[str | None] = mapped_column(String, nullable=True)
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # Generated programs add sets week to week and deload; a written plan keeps its sets fixed
+    # and only progresses load/reps per exercise.
+    adaptive_volume: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
     # Per-muscle volume bookkeeping across weeks, e.g. {"chest": {"drops_in_a_row": 1}}.
     muscle_state: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=now)
@@ -94,6 +99,7 @@ class ProgramExercise(Base):
     rest_sec: Mapped[int] = mapped_column(Integer)
     load_kg: Mapped[float | None] = mapped_column(Float, nullable=True)  # None = calibrate
     consecutive_misses: Mapped[int] = mapped_column(Integer, default=0)
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     day: Mapped[ProgramDay] = relationship(back_populates="exercises")
     exercise: Mapped[Exercise] = relationship()

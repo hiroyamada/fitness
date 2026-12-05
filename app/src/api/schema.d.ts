@@ -692,6 +692,8 @@ export interface components {
              * @default []
              */
             previous?: components["schemas"]["PrevSet"][];
+            /** Notes */
+            notes?: string | null;
         };
         /** PrevSet */
         PrevSet: {
@@ -831,6 +833,8 @@ export interface components {
             rest_sec: number;
             /** Load Kg */
             load_kg: number | null;
+            /** Notes */
+            notes?: string | null;
         };
         /** ProgramExercisePatch */
         ProgramExercisePatch: {
@@ -848,11 +852,22 @@ export interface components {
             rest_sec?: number | null;
             /** Load Kg */
             load_kg?: number | null;
+            /** Notes */
+            notes?: string | null;
         };
         /** ProgramOut */
         ProgramOut: {
             /** Id */
             id: number;
+            /** Name */
+            name?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /**
+             * Adaptive Volume
+             * @default true
+             */
+            adaptive_volume?: boolean;
             /** Split */
             split: string;
             /** Mesocycle */
@@ -1066,6 +1081,13 @@ export interface components {
         TodayOut: {
             /** Program Id */
             program_id: number | null;
+            /** Program Name */
+            program_name?: string | null;
+            /**
+             * Adaptive Volume
+             * @default true
+             */
+            adaptive_volume?: boolean;
             day: components["schemas"]["ProgramDayOut"] | null;
             /** Week */
             week: number | null;

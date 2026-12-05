@@ -69,6 +69,11 @@ function ExerciseCardImpl({ block, b, unit, inSuperset, onEdit, onToggle, onAdd,
               {item.rest_sec}s
               {item.load_kg == null ? ' · pick a starting weight' : ''}
             </Text>
+            {item.notes ? (
+              <Text variant="caption" tone="faint">
+                {item.notes}
+              </Text>
+            ) : null}
           </View>
         </View>
       </PressableScale>

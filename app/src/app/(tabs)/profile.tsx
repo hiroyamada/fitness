@@ -6,7 +6,7 @@ import type { Profile, ProfileIn } from '@/api/client';
 import { Button, Card, ErrorCard, Screen, Skeleton, Text } from '@/components/ui';
 import { FIELD_ORDER, fields } from '@/features/profile/fields';
 import { confirm } from '@/lib/confirm';
-import { useProfile, useSaveProfile } from '@/lib/queries';
+import { useProfile, useProgram, useSaveProfile } from '@/lib/queries';
 import { color, space } from '@/theme/tokens';
 
 export default function ProfileScreen() {
@@ -39,6 +39,7 @@ export default function ProfileScreen() {
 
 function ProfileForm({ data }: { data: Profile }) {
   const save = useSaveProfile();
+  const program = useProgram();
   const [draft, setDraft] = useState<ProfileIn>(data);
   const [saved, setSaved] = useState(false);
 
@@ -51,7 +52,11 @@ function ProfileForm({ data }: { data: Profile }) {
   const dirty = structural || draft.unit !== data.unit;
 
   async function onSave() {
-    if (structural && !(await confirm('Regenerate program?', 'These changes build a new program. Your history and current weights carry over.', 'Regenerate'))) {
+    const written = program.data && !program.data.adaptive_volume;
+    const message = written
+      ? `This replaces your plan “${program.data?.name ?? 'Your plan'}” with a generated program. Your history carries over.`
+      : 'These changes build a new program. Your history and current weights carry over.';
+    if (structural && !(await confirm('Regenerate program?', message, 'Regenerate'))) {
       return;
     }
     // Unit-only changes shouldn't reset the program.

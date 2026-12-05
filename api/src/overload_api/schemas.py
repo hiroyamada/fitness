@@ -79,6 +79,7 @@ class ProgramExerciseOut(ORM):
     target_rir: int
     rest_sec: int
     load_kg: float | None
+    notes: str | None = None
 
 
 class ProgramDayOut(ORM):
@@ -92,6 +93,9 @@ class ProgramDayOut(ORM):
 
 class ProgramOut(ORM):
     id: int
+    name: str | None = None
+    notes: str | None = None
+    adaptive_volume: bool = True
     split: str
     mesocycle: int
     current_week: int
@@ -108,10 +112,40 @@ class ProgramExercisePatch(BaseModel):
     target_rir: int | None = Field(default=None, ge=0, le=5)
     rest_sec: int | None = Field(default=None, ge=0, le=600)
     load_kg: float | None = Field(default=None, ge=0)
+    notes: str | None = Field(default=None, max_length=500)
+
+
+class PlanExerciseIn(BaseModel):
+    """One exercise in a written plan. `exercise` is a catalog id or exact name."""
+
+    exercise: str = Field(min_length=1)
+    sets: int = Field(ge=1, le=10)
+    rep_min: int = Field(ge=1, le=100)
+    rep_max: int = Field(ge=1, le=100)
+    rest_sec: int = Field(default=120, ge=0, le=600)
+    target_rir: int = Field(default=2, ge=0, le=5)
+    load_kg: float | None = Field(default=None, ge=0, description="None = calibrate on first use")
+    notes: str | None = Field(default=None, max_length=500)
+
+
+class PlanDayIn(BaseModel):
+    name: str = Field(min_length=1, max_length=60)
+    kind: str | None = Field(default=None, description="full|upper|lower|push|pull|legs")
+    exercises: list[PlanExerciseIn] = Field(min_length=1, max_length=15)
+
+
+class PlanIn(BaseModel):
+    """A complete written plan. Days run in this order each week."""
+
+    name: str = Field(min_length=1, max_length=80)
+    notes: str | None = Field(default=None, max_length=2000)
+    days: list[PlanDayIn] = Field(min_length=1, max_length=7)
 
 
 class TodayOut(BaseModel):
     program_id: int | None
+    program_name: str | None = None
+    adaptive_volume: bool = True
     day: ProgramDayOut | None
     week: int | None
     mesocycle: int | None
@@ -155,6 +189,7 @@ class PlanItem(BaseModel):
     is_timed: bool
     is_bodyweight: bool
     previous: list[PrevSet] = []
+    notes: str | None = None
 
 
 class SetIn(BaseModel):

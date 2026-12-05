@@ -1894,6 +1894,17 @@
             "type": "array",
             "title": "Previous",
             "default": []
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
           }
         },
         "type": "object",
@@ -2172,6 +2183,17 @@
               }
             ],
             "title": "Load Kg"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
           }
         },
         "type": "object",
@@ -2278,6 +2300,18 @@
               }
             ],
             "title": "Load Kg"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
           }
         },
         "type": "object",
@@ -2288,6 +2322,33 @@
           "id": {
             "type": "integer",
             "title": "Id"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "adaptive_volume": {
+            "type": "boolean",
+            "title": "Adaptive Volume",
+            "default": true
           },
           "split": {
             "type": "string",
@@ -2943,6 +3004,22 @@
               }
             ],
             "title": "Program Id"
+          },
+          "program_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Program Name"
+          },
+          "adaptive_volume": {
+            "type": "boolean",
+            "title": "Adaptive Volume",
+            "default": true
           },
           "day": {
             "anyOf": [

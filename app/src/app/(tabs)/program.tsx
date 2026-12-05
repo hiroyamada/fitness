@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { View } from 'react-native';
 
 import { Badge, Button, Card, ErrorCard, FadeInView, PressableScale, Screen, Skeleton, Text, ui } from '@/components/ui';
+import type { Program } from '@/api/client';
 import { useProgram, useUnit } from '@/lib/queries';
 import { formatLoad, repRange } from '@/lib/units';
 import { color, radius, space } from '@/theme/tokens';
@@ -12,6 +13,67 @@ const SPLIT_LABEL: Record<string, string> = {
   ppl_upper_lower: 'PPL + Upper / Lower',
   ppl: 'Push / Pull / Legs',
 };
+
+function MesocycleCard({ p }: { p: Program }) {
+  return (
+    <Card>
+      <View style={ui.between}>
+        <Text variant="label" tone="muted">
+          MESOCYCLE {p.mesocycle}
+        </Text>
+        {p.is_deload_week ? <Badge label="DELOAD WEEK" tone="warning" /> : null}
+      </View>
+      <View style={{ flexDirection: 'row', gap: space.sm }}>
+        {Array.from({ length: p.weeks_per_mesocycle }, (_, i) => i + 1).map((w) => {
+          const isDeload = w === p.weeks_per_mesocycle;
+          const state = w < p.current_week ? 'done' : w === p.current_week ? 'now' : 'next';
+          return (
+            <View key={w} style={{ flex: 1, gap: 6, alignItems: 'center' }}>
+              <View
+                style={{
+                  height: 6,
+                  alignSelf: 'stretch',
+                  borderRadius: radius.pill,
+                  backgroundColor: state === 'done' ? color.accent : state === 'now' ? color.text : color.surfaceRaised,
+                }}
+              />
+              <Text variant="caption" tone={state === 'now' ? 'default' : 'faint'}>
+                {isDeload ? 'DL' : `W${w}`}
+              </Text>
+            </View>
+          );
+        })}
+      </View>
+      <Text variant="caption" tone="faint">
+        Volume rises week to week while you recover; week {p.weeks_per_mesocycle} is a deload.
+      </Text>
+    </Card>
+  );
+}
+
+function WrittenPlanCard({ p }: { p: Program }) {
+  return (
+    <Card style={{ gap: space.sm }}>
+      <View style={ui.between}>
+        <Text variant="label" tone="muted">
+          WEEK {p.current_week}
+        </Text>
+        <Badge label="YOUR PLAN" />
+      </View>
+      {(p.notes ?? '')
+        .split('\n')
+        .filter((line) => line.trim())
+        .map((line) => (
+          <Text key={line} tone="muted">
+            {line}
+          </Text>
+        ))}
+      <Text variant="caption" tone="faint">
+        Sets stay as written. Weight or reps go up after a session once you hit the top of the range.
+      </Text>
+    </Card>
+  );
+}
 
 export default function ProgramScreen() {
   const { data: p, isLoading, error, refetch } = useProgram();
@@ -44,39 +106,8 @@ export default function ProgramScreen() {
   }
 
   return (
-    <Screen title="Program" subtitle={SPLIT_LABEL[p.split] ?? p.split}>
-      <Card>
-        <View style={ui.between}>
-          <Text variant="label" tone="muted">
-            MESOCYCLE {p.mesocycle}
-          </Text>
-          {p.is_deload_week ? <Badge label="DELOAD WEEK" tone="warning" /> : null}
-        </View>
-        <View style={{ flexDirection: 'row', gap: space.sm }}>
-          {Array.from({ length: p.weeks_per_mesocycle }, (_, i) => i + 1).map((w) => {
-            const isDeload = w === p.weeks_per_mesocycle;
-            const state = w < p.current_week ? 'done' : w === p.current_week ? 'now' : 'next';
-            return (
-              <View key={w} style={{ flex: 1, gap: 6, alignItems: 'center' }}>
-                <View
-                  style={{
-                    height: 6,
-                    alignSelf: 'stretch',
-                    borderRadius: radius.pill,
-                    backgroundColor: state === 'done' ? color.accent : state === 'now' ? color.text : color.surfaceRaised,
-                  }}
-                />
-                <Text variant="caption" tone={state === 'now' ? 'default' : 'faint'}>
-                  {isDeload ? 'DL' : `W${w}`}
-                </Text>
-              </View>
-            );
-          })}
-        </View>
-        <Text variant="caption" tone="faint">
-          Volume rises week to week while you recover; week {p.weeks_per_mesocycle} is a deload.
-        </Text>
-      </Card>
+    <Screen title="Program" subtitle={p.name ?? SPLIT_LABEL[p.split] ?? p.split}>
+      {p.adaptive_volume ? <MesocycleCard p={p} /> : <WrittenPlanCard p={p} />}
 
       {p.days.map((d, di) => (
         <FadeInView key={d.id} delay={di * 50}>
@@ -93,6 +124,11 @@ export default function ProgramScreen() {
                     <Text variant="caption" tone="muted">
                       {e.sets} × {repRange(e.rep_min, e.rep_max, e.exercise.is_timed)} · RIR {e.target_rir}
                     </Text>
+                    {e.notes ? (
+                      <Text variant="caption" tone="faint" numberOfLines={2}>
+                        {e.notes}
+                      </Text>
+                    ) : null}
                   </View>
                   <Text variant="label" tone={e.load_kg == null ? 'faint' : 'default'}>
                     {e.load_kg == null ? 'Calibrate' : e.load_kg === 0 ? 'BW' : formatLoad(e.load_kg, unit)}

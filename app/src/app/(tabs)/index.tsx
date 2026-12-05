@@ -118,7 +118,7 @@ export default function TodayScreen() {
   return (
     <Screen
       title={day.name}
-      subtitle={`Week ${t.week} · Mesocycle ${t.mesocycle}`}
+      subtitle={`Week ${t.week} · ${t.adaptive_volume ? `Mesocycle ${t.mesocycle}` : (t.program_name ?? 'Your plan')}`}
       right={t.is_deload_week ? <Badge label="DELOAD" tone="warning" /> : null}
       footer={
         <View style={{ gap: space.sm }}>
@@ -146,6 +146,11 @@ export default function TodayScreen() {
                     <Text variant="caption" tone="muted">
                       {e.sets} × {repRange(e.rep_min, e.rep_max, e.exercise.is_timed)} · RIR {e.target_rir}
                     </Text>
+                    {e.notes ? (
+                      <Text variant="caption" tone="faint" numberOfLines={2}>
+                        {e.notes}
+                      </Text>
+                    ) : null}
                   </View>
                   <Text variant="label" tone={e.load_kg == null ? 'faint' : 'default'}>
                     {e.load_kg == null ? 'Calibrate' : e.load_kg === 0 ? 'BW' : formatLoad(e.load_kg, unit)}

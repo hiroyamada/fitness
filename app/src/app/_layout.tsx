@@ -1,10 +1,20 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { focusManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
+import { AppState, Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { color } from '@/theme/tokens';
+
+// React Native has no window focus event. Refetch stale queries when the app comes back to the
+// foreground, so plan edits made elsewhere (e.g. by Claude over MCP) show up.
+if (Platform.OS !== 'web') {
+  focusManager.setEventListener((setFocused) => {
+    const sub = AppState.addEventListener('change', (state) => setFocused(state === 'active'));
+    return () => sub.remove();
+  });
+}
 
 const theme = {
   ...DarkTheme,
@@ -15,7 +25,7 @@ export default function RootLayout() {
   const [client] = useState(
     () =>
       new QueryClient({
-        defaultOptions: { queries: { retry: 1, staleTime: 30_000 } },
+        defaultOptions: { queries: { retry: 1, staleTime: 10_000 } },
       }),
   );
 

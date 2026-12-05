@@ -36,7 +36,7 @@ def active_program(db: Session) -> Program | None:
 
 
 def is_deload_week(p: Program) -> bool:
-    return p.current_week >= p.weeks_per_mesocycle
+    return p.adaptive_volume and p.current_week >= p.weeks_per_mesocycle
 
 
 def generate_program(db: Session, profile: Profile) -> Program:
@@ -104,6 +104,9 @@ def to_out(db: Session, p: Program) -> ProgramOut:
         days.append(out)
     return ProgramOut(
         id=p.id,
+        name=p.name,
+        notes=p.notes,
+        adaptive_volume=p.adaptive_volume,
         split=p.split,
         mesocycle=p.mesocycle,
         current_week=p.current_week,
