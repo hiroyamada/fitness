@@ -169,8 +169,13 @@ def _targets(ex: ExerciseInfo, p: GenProfile) -> tuple[int, int, int, int, int]:
     return sets, lo, hi, rir, rest
 
 
+def slot_minutes(sets: int, rest_sec: int) -> float:
+    """Rough wall-clock minutes for one exercise: work + rest per set, plus a transition."""
+    return sets * (rest_sec + SECONDS_PER_REP_SET) / 60 + 1.5
+
+
 def _minutes(slot: PlannedSlot) -> float:
-    return slot.sets * (slot.rest_sec + SECONDS_PER_REP_SET) / 60 + 1.5  # +transition
+    return slot_minutes(slot.sets, slot.rest_sec)
 
 
 def _available(ex: ExerciseInfo, p: GenProfile) -> bool:

@@ -27,6 +27,25 @@ const READINESS: { key: keyof Readiness; label: string; low: string; high: strin
   { key: 'soreness', label: 'Soreness', low: 'Fresh', high: 'Wrecked' },
 ];
 
+/** Entry point for a one-off, AI-planned session. */
+function PlanSomethingElse() {
+  return (
+    <PressableScale haptic="light" onPress={() => router.push('/plan-workout')} accessibilityLabel="Plan a custom workout">
+      <Card style={{ gap: space.xs }}>
+        <View style={ui.between}>
+          <Text variant="label">Something different today?</Text>
+          <Text variant="label" tone="accent">
+            Plan it →
+          </Text>
+        </View>
+        <Text variant="caption" tone="muted">
+          Describe it (short on time, sore knee, dumbbells only) and get a workout built from your exercises.
+        </Text>
+      </Card>
+    </PressableScale>
+  );
+}
+
 export default function TodayScreen() {
   const profile = useProfile();
   const today = useToday();
@@ -81,6 +100,7 @@ export default function TodayScreen() {
         <Card>
           <Text>All workouts for this week are complete. Rest up.</Text>
         </Card>
+        <PlanSomethingElse />
       </Screen>
     );
   }
@@ -171,6 +191,10 @@ export default function TodayScreen() {
             Low readiness trims sets and adds a rep in reserve. It never adds work.
           </Text>
         </Card>
+      </FadeInView>
+
+      <FadeInView delay={160}>
+        <PlanSomethingElse />
       </FadeInView>
     </Screen>
   );

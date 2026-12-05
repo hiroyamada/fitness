@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, View, type ViewProps, type ViewStyle } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, TextInput, View, type ViewProps, type ViewStyle } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -204,6 +204,36 @@ export function Chip({ label, on, onPress }: { label: string; on: boolean; onPre
   );
 }
 
+/** Multi-line text input in the app's style. */
+export function TextField({
+  value,
+  onChangeText,
+  placeholder,
+  maxLength = 500,
+  onSubmit,
+}: {
+  value: string;
+  onChangeText: (v: string) => void;
+  placeholder?: string;
+  maxLength?: number;
+  onSubmit?: () => void;
+}) {
+  return (
+    <TextInput
+      value={value}
+      onChangeText={onChangeText}
+      placeholder={placeholder}
+      placeholderTextColor={color.textFaint}
+      maxLength={maxLength}
+      multiline
+      submitBehavior="blurAndSubmit"
+      returnKeyType="done"
+      onSubmitEditing={onSubmit}
+      style={styles.field}
+    />
+  );
+}
+
 /** A big number with a caption. A trailing unit ("3285 kg") is drawn smaller so it never wraps. */
 export function Stat({ label, value }: { label: string; value: string }) {
   const m = /^(.*\d)\s+([a-z]+)$/i.exec(value);
@@ -322,5 +352,15 @@ const styles = StyleSheet.create({
   },
   chipOn: { backgroundColor: color.accent, borderColor: color.accent },
   stat: { flex: 1, gap: 2 },
+  field: {
+    minHeight: 88,
+    padding: space.md,
+    borderRadius: radius.md,
+    backgroundColor: color.surfaceRaised,
+    color: color.text,
+    fontSize: 17,
+    lineHeight: 22,
+    textAlignVertical: 'top',
+  },
   skeleton: { backgroundColor: color.surface, borderRadius: radius.lg, opacity: 0.6 },
 });

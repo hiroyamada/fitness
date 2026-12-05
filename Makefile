@@ -1,4 +1,4 @@
-.PHONY: install api app web ios test lint typecheck gen-client check
+.PHONY: install api app web ios test lint typecheck gen-client check eval
 
 install:            ## install Python and JS deps
 	cd api && uv sync
@@ -24,11 +24,15 @@ lint:
 	cd app && npx expo lint
 
 typecheck:
-	cd api && uv run mypy src tests
+	cd api && uv run mypy src tests evals
 	cd app && npx tsc --noEmit
 
 gen-client:         ## regenerate TS types from the FastAPI schema (no server needed)
 	cd api && uv run python -c "import json; from overload_api.main import app; print(json.dumps(app.openapi(), indent=2))" > ../app/src/api/openapi.json
 	cd app && npm run gen:api
+
+# Real model calls (costs a few cents). Needs `ant auth login` or ANTHROPIC_API_KEY.
+eval:
+	cd api && uv run python -m evals.run
 
 check: lint typecheck test

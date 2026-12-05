@@ -16,16 +16,19 @@ import {
   Skeleton,
   Stepper,
   Text,
+  TextField,
   ui,
 } from '@/components/ui';
 import { NumPad, type NumPadRequest } from '@/features/logger/NumPad';
 import {
+  useAIStatus,
   useE1rm,
   useExercise,
   useExerciseHistory,
   useExercises,
   usePatchProgramExercise,
   useProgram,
+  useSwapSuggestions,
   useUnit,
 } from '@/lib/queries';
 import { formatLoad, fromDisplay, muscleLabel, num, repRange, stepFor, toDisplay, type Unit } from '@/lib/units';
@@ -37,6 +40,14 @@ function TargetCard({ slot, ex, unit }: { slot: ProgramExercise; ex: Exercise; u
   const [swapOpen, setSwapOpen] = useState(false);
   const [pad, setPad] = useState<NumPadRequest | null>(null);
   const alternatives = useExercises(swapOpen ? ex.pattern : undefined);
+  const ai = useAIStatus();
+  const suggest = useSwapSuggestions();
+  const [reason, setReason] = useState('');
+  const swapTo = (exerciseId: string) =>
+    patch.mutate(
+      { id: slot.id, exercise_id: exerciseId },
+      { onSuccess: () => router.replace(`/exercise/${exerciseId}?pe=${slot.id}`) },
+    );
   const width = slot.rep_max - slot.rep_min;
   const dirty = draft.sets !== slot.sets || draft.rep_min !== slot.rep_min || draft.rep_max !== slot.rep_max;
 
@@ -96,25 +107,57 @@ function TargetCard({ slot, ex, unit }: { slot: ProgramExercise; ex: Exercise; u
         <Button label="Save target" loading={patch.isPending} onPress={() => patch.mutate({ id: slot.id, ...draft })} />
       ) : null}
       {swapOpen ? (
-        <View style={{ gap: space.sm }}>
+        <View style={{ gap: space.md }}>
+          {ai.data?.configured ? (
+            <View style={{ gap: space.sm }}>
+              <Text variant="label" tone="muted">
+                WHY SWAP?
+              </Text>
+              <TextField
+                value={reason}
+                onChangeText={setReason}
+                placeholder="e.g. hurts my shoulder, machine is always taken"
+                maxLength={300}
+              />
+              <Button
+                label="Suggest swaps"
+                variant="secondary"
+                small
+                loading={suggest.isPending}
+                onPress={() => suggest.mutate({ id: slot.id, reason })}
+              />
+              {suggest.error ? <Text style={{ color: color.danger }}>{suggest.error.message}</Text> : null}
+              {suggest.data?.suggestions.length === 0 ? (
+                <Text variant="caption" tone="faint">
+                  No alternatives with your equipment.
+                </Text>
+              ) : null}
+              {(suggest.data?.suggestions ?? []).map((sg) => (
+                <PressableScale key={sg.exercise_id} onPress={() => swapTo(sg.exercise_id)}>
+                  <Card style={{ gap: 2, backgroundColor: color.surfaceRaised }}>
+                    <View style={ui.between}>
+                      <Text style={{ flex: 1 }} numberOfLines={1}>
+                        {sg.name}
+                      </Text>
+                      {!sg.familiar ? <Badge label="NEW" /> : null}
+                    </View>
+                    <Text variant="caption" tone="muted">
+                      {sg.reason}
+                    </Text>
+                  </Card>
+                </PressableScale>
+              ))}
+            </View>
+          ) : null}
           <Text variant="caption" tone="faint">
-            Same movement pattern. Swapping resets the weight so the first session calibrates it.
+            {ai.data?.configured ? 'Or pick any same-pattern exercise. ' : 'Same movement pattern. '}
+            Swapping resets the weight so the first session calibrates it.
           </Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
             {(alternatives.data ?? [])
               .filter((a) => a.id !== ex.id)
               .map((a) => (
-                <Chip
-                  key={a.id}
-                  label={a.name}
-                  on={false}
-                  onPress={() =>
-                    patch.mutate(
-                      { id: slot.id, exercise_id: a.id },
-                      { onSuccess: () => router.replace(`/exercise/${a.id}?pe=${slot.id}`) },
-                    )
-                  }
-                />
+                <Chip key={a.id} label={a.name} on={false} onPress={() => swapTo(a.id)} />
               ))}
           </View>
         </View>

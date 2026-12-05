@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   api,
   unwrap,
+  type CustomItem,
   type ProfileIn,
   type ProgramExercise,
   type Readiness,
@@ -23,6 +24,7 @@ export const keys = {
   exercise: (id: string) => ['exercise', id] as const,
   exerciseHistory: (id: string) => ['exercise-history', id] as const,
   exercises: (pattern?: string) => ['exercises', pattern ?? 'all'] as const,
+  aiStatus: ['ai-status'] as const,
 };
 
 export const useProfile = () =>
@@ -147,6 +149,39 @@ export function usePatchProgramExercise() {
     }>) => unwrap(api.PATCH('/program/exercises/{pe_id}', { params: { path: { pe_id: id } }, body })),
     onSuccess: (_: ProgramExercise) => {
       void qc.invalidateQueries({ queryKey: keys.program });
+      void qc.invalidateQueries({ queryKey: keys.today });
+    },
+  });
+}
+
+export const useAIStatus = () =>
+  useQuery({ queryKey: keys.aiStatus, queryFn: () => unwrap(api.GET('/ai/status')), staleTime: 60_000 });
+
+/** Ask the model for a one-off workout. Nothing is saved until it's started. */
+export const useProposeWorkout = () =>
+  useMutation({
+    mutationFn: (body: { prompt: string; minutes?: number | null }) => unwrap(api.POST('/ai/workout', { body })),
+  });
+
+/** Ask the model to rank same-pattern swaps for a program slot against a reason. */
+export const useSwapSuggestions = () =>
+  useMutation({
+    mutationFn: ({ id, reason }: { id: number; reason: string }) =>
+      unwrap(
+        api.POST('/program/exercises/{pe_id}/swap-suggestions', {
+          params: { path: { pe_id: id } },
+          body: { reason },
+        }),
+      ),
+  });
+
+export function useStartCustomSession() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { id: string; name: string; items: CustomItem[] }) =>
+      unwrap(api.POST('/sessions/custom', { body })),
+    onSuccess: (s: Session) => {
+      qc.setQueryData(keys.session(s.id), s);
       void qc.invalidateQueries({ queryKey: keys.today });
     },
   });

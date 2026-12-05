@@ -230,5 +230,10 @@ M1 first is deliberate: the engine is the riskiest, most interview-relevant logi
 
 - Done: everything in v1 (F1–F7). Program generation, double progression with deload, readiness check-in, mesocycle/volume progression, offline logger with outbox sync, progress analytics, PUSH history import.
 - Logger sync: per-set idempotent `PUT /sessions/{id}/sets/{client_uuid}`; the outbox lives in AsyncStorage, coalesces edits per set and retries with backoff. Finish drains it first, so a summary never misses a set.
-- Not yet: LLM features (F8), local notification when rest ends, Live Activity (F10), Maestro e2e.
+- AI (F8), built Dec 2026 on Claude (`claude-opus-5-5`, structured outputs, server-side refusal fallbacks):
+  - **Plan a workout**: free-text request ("upper body, sore knee, 45 min") → `POST /ai/workout` returns a proposal; `POST /sessions/custom` starts it. Custom sessions record history and PRs but never touch program targets.
+  - **Swap with a reason**: `POST /program/exercises/{id}/swap-suggestions` ranks same-pattern alternatives against why you want to swap; picking one goes through the existing PATCH.
+  - Guardrails, all in code: the model only sees candidates the code built (your equipment, same pattern for swaps); `ai/validate.py` rejects unknown or duplicate ids, clamps every number, and trims to the time budget; one retry with the issues; loads always come from history. The planner is a protocol, so tests use a fake and never touch the network.
+  - Evals: `api/evals/` (8 workout + 3 swap cases) graded by code: equipment, injuries, focus, fatigue, time budget, first-try validity. `make eval` runs them against the real model.
+- Not yet: local notification when rest ends, Live Activity (F10), Maestro e2e.
 

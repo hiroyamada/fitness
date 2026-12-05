@@ -94,6 +94,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/sessions/custom": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Custom Session
+         * @description Start a one-off session (e.g. an AI-proposed workout). It isn't part of the program.
+         */
+        post: operations["start_custom_session_sessions_custom_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/sessions/{session_id}": {
         parameters: {
             query?: never;
@@ -256,6 +276,65 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/ai/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ai Status */
+        get: operations["ai_status_ai_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/workout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ai Workout
+         * @description Propose a one-off workout from a free-text request. Nothing is saved: start it with
+         *     POST /sessions/custom once the lifter accepts it.
+         */
+        post: operations["ai_workout_ai_workout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/program/exercises/{pe_id}/swap-suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ai Swap
+         * @description Rank same-pattern alternatives for a program slot against the lifter's reason.
+         *     Nothing changes until the lifter picks one (PATCH /program/exercises/{pe_id}).
+         */
+        post: operations["ai_swap_program_exercises__pe_id__swap_suggestions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -297,6 +376,13 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AIStatus */
+        AIStatus: {
+            /** Configured */
+            configured: boolean;
+            /** Model */
+            model: string;
+        };
         /** Change */
         Change: {
             /** Program Exercise Id */
@@ -316,6 +402,39 @@ export interface components {
             missed?: boolean;
             before: components["schemas"]["LoadState"];
             after: components["schemas"]["LoadState"];
+        };
+        /**
+         * CustomItem
+         * @description One exercise in a session that isn't from the program (AI-made or hand-built).
+         */
+        CustomItem: {
+            /** Exercise Id */
+            exercise_id: string;
+            /** Sets */
+            sets: number;
+            /**
+             * Rep Min
+             * @description Seconds for timed exercises
+             */
+            rep_min: number;
+            /** Rep Max */
+            rep_max: number;
+            /** Rest Sec */
+            rest_sec: number;
+            /** Target Rir */
+            target_rir: number;
+        };
+        /** CustomSessionStart */
+        CustomSessionStart: {
+            /**
+             * Id
+             * @description Client-generated UUID (idempotency)
+             */
+            id?: string | null;
+            /** Name */
+            name: string;
+            /** Items */
+            items: components["schemas"]["CustomItem"][];
         };
         /**
          * Decision
@@ -747,6 +866,44 @@ export interface components {
             /** Days */
             days: components["schemas"]["ProgramDayOut"][];
         };
+        /** ProposalItem */
+        ProposalItem: {
+            /** Exercise Id */
+            exercise_id: string;
+            /** Sets */
+            sets: number;
+            /**
+             * Rep Min
+             * @description Seconds for timed exercises
+             */
+            rep_min: number;
+            /** Rep Max */
+            rep_max: number;
+            /** Rest Sec */
+            rest_sec: number;
+            /** Target Rir */
+            target_rir: number;
+            /** Name */
+            name: string;
+            /** Primary Muscle */
+            primary_muscle: string;
+            /** Equipment */
+            equipment: string;
+            /** Is Timed */
+            is_timed: boolean;
+            /** Is Bodyweight */
+            is_bodyweight: boolean;
+            /**
+             * Load Kg
+             * @description From history; null means calibrate
+             */
+            load_kg: number | null;
+            /**
+             * Familiar
+             * @description Done recently
+             */
+            familiar: boolean;
+        };
         /** Readiness */
         Readiness: {
             /** Sleep */
@@ -879,6 +1036,32 @@ export interface components {
          * @enum {string}
          */
         SetType: "warmup" | "working" | "drop";
+        /** SwapRequest */
+        SwapRequest: {
+            /**
+             * Reason
+             * @default
+             */
+            reason?: string;
+        };
+        /** SwapSuggestion */
+        SwapSuggestion: {
+            /** Exercise Id */
+            exercise_id: string;
+            /** Name */
+            name: string;
+            /** Equipment */
+            equipment: string;
+            /** Reason */
+            reason: string;
+            /** Familiar */
+            familiar: boolean;
+        };
+        /** SwapSuggestions */
+        SwapSuggestions: {
+            /** Suggestions */
+            suggestions: components["schemas"]["SwapSuggestion"][];
+        };
         /** TodayOut */
         TodayOut: {
             /** Program Id */
@@ -926,6 +1109,35 @@ export interface components {
             muscle: string;
             /** Sets */
             sets: number;
+        };
+        /** WorkoutProposal */
+        WorkoutProposal: {
+            /** Name */
+            name: string;
+            /** Rationale */
+            rationale: string;
+            /** Minutes */
+            minutes: number;
+            /** Items */
+            items: components["schemas"]["ProposalItem"][];
+            /**
+             * Adjustments
+             * @description What the app changed in the model's draft
+             */
+            adjustments: string[];
+        };
+        /** WorkoutRequest */
+        WorkoutRequest: {
+            /**
+             * Prompt
+             * @description What the lifter wants, in their words
+             */
+            prompt: string;
+            /**
+             * Minutes
+             * @description Defaults to profile
+             */
+            minutes?: number | null;
         };
     };
     responses: never;
@@ -1108,6 +1320,39 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["SessionStart"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_custom_session_sessions_custom_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomSessionStart"];
             };
         };
         responses: {
@@ -1497,6 +1742,122 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    ai_status_ai_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AIStatus"];
+                };
+            };
+        };
+    };
+    ai_workout_ai_workout_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkoutRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkoutProposal"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Model output unusable */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No AI */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ai_swap_program_exercises__pe_id__swap_suggestions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pe_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SwapRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SwapSuggestions"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Model output unusable */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No AI */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

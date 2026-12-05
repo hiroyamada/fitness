@@ -286,6 +286,48 @@
         }
       }
     },
+    "/sessions/custom": {
+      "post": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Start Custom Session",
+        "description": "Start a one-off session (e.g. an AI-proposed workout). It isn't part of the program.",
+        "operationId": "start_custom_session_sessions_custom_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomSessionStart"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/sessions/{session_id}": {
       "get": {
         "tags": [
@@ -848,6 +890,134 @@
         }
       }
     },
+    "/ai/status": {
+      "get": {
+        "tags": [
+          "ai"
+        ],
+        "summary": "Ai Status",
+        "operationId": "ai_status_ai_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AIStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ai/workout": {
+      "post": {
+        "tags": [
+          "ai"
+        ],
+        "summary": "Ai Workout",
+        "description": "Propose a one-off workout from a free-text request. Nothing is saved: start it with\nPOST /sessions/custom once the lifter accepts it.",
+        "operationId": "ai_workout_ai_workout_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkoutRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkoutProposal"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Model output unusable"
+          },
+          "503": {
+            "description": "No AI"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/program/exercises/{pe_id}/swap-suggestions": {
+      "post": {
+        "tags": [
+          "ai"
+        ],
+        "summary": "Ai Swap",
+        "description": "Rank same-pattern alternatives for a program slot against the lifter's reason.\nNothing changes until the lifter picks one (PATCH /program/exercises/{pe_id}).",
+        "operationId": "ai_swap_program_exercises__pe_id__swap_suggestions_post",
+        "parameters": [
+          {
+            "name": "pe_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Pe Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SwapRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SwapSuggestions"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Model output unusable"
+          },
+          "503": {
+            "description": "No AI"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "summary": "Health",
@@ -912,6 +1082,24 @@
   },
   "components": {
     "schemas": {
+      "AIStatus": {
+        "properties": {
+          "configured": {
+            "type": "boolean",
+            "title": "Configured"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          }
+        },
+        "type": "object",
+        "required": [
+          "configured",
+          "model"
+        ],
+        "title": "AIStatus"
+      },
       "Change": {
         "properties": {
           "program_exercise_id": {
@@ -957,6 +1145,93 @@
           "after"
         ],
         "title": "Change"
+      },
+      "CustomItem": {
+        "properties": {
+          "exercise_id": {
+            "type": "string",
+            "title": "Exercise Id"
+          },
+          "sets": {
+            "type": "integer",
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Sets"
+          },
+          "rep_min": {
+            "type": "integer",
+            "maximum": 300.0,
+            "minimum": 1.0,
+            "title": "Rep Min",
+            "description": "Seconds for timed exercises"
+          },
+          "rep_max": {
+            "type": "integer",
+            "maximum": 300.0,
+            "minimum": 1.0,
+            "title": "Rep Max"
+          },
+          "rest_sec": {
+            "type": "integer",
+            "maximum": 600.0,
+            "minimum": 0.0,
+            "title": "Rest Sec"
+          },
+          "target_rir": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 0.0,
+            "title": "Target Rir"
+          }
+        },
+        "type": "object",
+        "required": [
+          "exercise_id",
+          "sets",
+          "rep_min",
+          "rep_max",
+          "rest_sec",
+          "target_rir"
+        ],
+        "title": "CustomItem",
+        "description": "One exercise in a session that isn't from the program (AI-made or hand-built)."
+      },
+      "CustomSessionStart": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id",
+            "description": "Client-generated UUID (idempotency)"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CustomItem"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "items"
+        ],
+        "title": "CustomSessionStart"
       },
       "Decision": {
         "type": "string",
@@ -2054,6 +2329,99 @@
         ],
         "title": "ProgramOut"
       },
+      "ProposalItem": {
+        "properties": {
+          "exercise_id": {
+            "type": "string",
+            "title": "Exercise Id"
+          },
+          "sets": {
+            "type": "integer",
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Sets"
+          },
+          "rep_min": {
+            "type": "integer",
+            "maximum": 300.0,
+            "minimum": 1.0,
+            "title": "Rep Min",
+            "description": "Seconds for timed exercises"
+          },
+          "rep_max": {
+            "type": "integer",
+            "maximum": 300.0,
+            "minimum": 1.0,
+            "title": "Rep Max"
+          },
+          "rest_sec": {
+            "type": "integer",
+            "maximum": 600.0,
+            "minimum": 0.0,
+            "title": "Rest Sec"
+          },
+          "target_rir": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 0.0,
+            "title": "Target Rir"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "primary_muscle": {
+            "type": "string",
+            "title": "Primary Muscle"
+          },
+          "equipment": {
+            "type": "string",
+            "title": "Equipment"
+          },
+          "is_timed": {
+            "type": "boolean",
+            "title": "Is Timed"
+          },
+          "is_bodyweight": {
+            "type": "boolean",
+            "title": "Is Bodyweight"
+          },
+          "load_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Load Kg",
+            "description": "From history; null means calibrate"
+          },
+          "familiar": {
+            "type": "boolean",
+            "title": "Familiar",
+            "description": "Done recently"
+          }
+        },
+        "type": "object",
+        "required": [
+          "exercise_id",
+          "sets",
+          "rep_min",
+          "rep_max",
+          "rest_sec",
+          "target_rir",
+          "name",
+          "primary_muscle",
+          "equipment",
+          "is_timed",
+          "is_bodyweight",
+          "load_kg",
+          "familiar"
+        ],
+        "title": "ProposalItem"
+      },
       "Readiness": {
         "properties": {
           "sleep": {
@@ -2502,6 +2870,67 @@
         ],
         "title": "SetType"
       },
+      "SwapRequest": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Reason",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "title": "SwapRequest"
+      },
+      "SwapSuggestion": {
+        "properties": {
+          "exercise_id": {
+            "type": "string",
+            "title": "Exercise Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "equipment": {
+            "type": "string",
+            "title": "Equipment"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "familiar": {
+            "type": "boolean",
+            "title": "Familiar"
+          }
+        },
+        "type": "object",
+        "required": [
+          "exercise_id",
+          "name",
+          "equipment",
+          "reason",
+          "familiar"
+        ],
+        "title": "SwapSuggestion"
+      },
+      "SwapSuggestions": {
+        "properties": {
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/SwapSuggestion"
+            },
+            "type": "array",
+            "title": "Suggestions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "suggestions"
+        ],
+        "title": "SwapSuggestions"
+      },
       "TodayOut": {
         "properties": {
           "program_id": {
@@ -2660,6 +3089,75 @@
           "sets"
         ],
         "title": "VolumePoint"
+      },
+      "WorkoutProposal": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "rationale": {
+            "type": "string",
+            "title": "Rationale"
+          },
+          "minutes": {
+            "type": "integer",
+            "title": "Minutes"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ProposalItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "adjustments": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Adjustments",
+            "description": "What the app changed in the model's draft"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "rationale",
+          "minutes",
+          "items",
+          "adjustments"
+        ],
+        "title": "WorkoutProposal"
+      },
+      "WorkoutRequest": {
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Prompt",
+            "description": "What the lifter wants, in their words"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 150.0,
+                "minimum": 15.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes",
+            "description": "Defaults to profile"
+          }
+        },
+        "type": "object",
+        "required": [
+          "prompt"
+        ],
+        "title": "WorkoutRequest"
       }
     }
   }

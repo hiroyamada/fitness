@@ -9,9 +9,19 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
+from overload_api.ai.planner import (
+    MODEL,
+    AIFailed,
+    AIUnavailable,
+    ClaudePlanner,
+    Planner,
+    configured,
+)
 from overload_api.db import get_db
 from overload_api.models import Exercise, Profile
 from overload_api.schemas import (
+    AIStatus,
+    CustomSessionStart,
     E1rmPoint,
     ExerciseCreate,
     ExerciseHistoryEntry,
@@ -28,14 +38,26 @@ from overload_api.schemas import (
     SessionStart,
     SetIn,
     SetOut,
+    SwapRequest,
+    SwapSuggestions,
     TodayOut,
     VolumePoint,
+    WorkoutProposal,
+    WorkoutRequest,
 )
-from overload_api.services import analytics, sessions
+from overload_api.services import ai, analytics, sessions
 from overload_api.services import program as programs
 from overload_api.services.program import NotFound
 
 DB = Annotated[Session, Depends(get_db)]
+
+
+def get_planner() -> Planner:
+    """Overridden in tests and evals. A new client per request is cheap; it holds no state."""
+    return ClaudePlanner()
+
+
+AI = Annotated[Planner, Depends(get_planner)]
 router = APIRouter()
 
 
@@ -119,6 +141,15 @@ def start_session(body: SessionStart, db: DB) -> SessionOut:
         raise HTTPException(status.HTTP_409_CONFLICT, "No program yet — complete onboarding first")
     try:
         return sessions.start(db, p, body.program_day_id, body.readiness, body.id)
+    except NotFound as e:
+        raise _404(e) from e
+
+
+@router.post("/sessions/custom", response_model=SessionOut, tags=["sessions"])
+def start_custom_session(body: CustomSessionStart, db: DB) -> SessionOut:
+    """Start a one-off session (e.g. an AI-proposed workout). It isn't part of the program."""
+    try:
+        return sessions.start_custom(db, body)
     except NotFound as e:
         raise _404(e) from e
 
@@ -246,3 +277,51 @@ def volume(db: DB, weeks: Annotated[int, Query(ge=1, le=52)] = 8) -> list[Volume
 @router.get("/analytics/e1rm/{exercise_id}", response_model=list[E1rmPoint], tags=["analytics"])
 def e1rm(exercise_id: str, db: DB) -> list[E1rmPoint]:
     return analytics.e1rm_series(db, exercise_id)
+
+
+# --- AI ------------------------------------------------------------------------
+
+
+def _ai_error(e: Exception) -> HTTPException:
+    if isinstance(e, AIUnavailable):
+        return HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(e))
+    if isinstance(e, ai.NeedsProfile):
+        return HTTPException(status.HTTP_409_CONFLICT, str(e))
+    if isinstance(e, NotFound):
+        return _404(e)
+    return HTTPException(status.HTTP_502_BAD_GATEWAY, str(e))
+
+
+@router.get("/ai/status", response_model=AIStatus, tags=["ai"])
+def ai_status() -> AIStatus:
+    return AIStatus(configured=configured(), model=MODEL)
+
+
+@router.post(
+    "/ai/workout",
+    response_model=WorkoutProposal,
+    tags=["ai"],
+    responses={502: {"description": "Model output unusable"}, 503: {"description": "No AI"}},
+)
+def ai_workout(body: WorkoutRequest, db: DB, planner: AI) -> WorkoutProposal:
+    """Propose a one-off workout from a free-text request. Nothing is saved: start it with
+    POST /sessions/custom once the lifter accepts it."""
+    try:
+        return ai.propose_workout(db, planner, body)
+    except (AIUnavailable, AIFailed, ai.NeedsProfile) as e:
+        raise _ai_error(e) from e
+
+
+@router.post(
+    "/program/exercises/{pe_id}/swap-suggestions",
+    response_model=SwapSuggestions,
+    tags=["ai"],
+    responses={502: {"description": "Model output unusable"}, 503: {"description": "No AI"}},
+)
+def ai_swap(pe_id: int, body: SwapRequest, db: DB, planner: AI) -> SwapSuggestions:
+    """Rank same-pattern alternatives for a program slot against the lifter's reason.
+    Nothing changes until the lifter picks one (PATCH /program/exercises/{pe_id})."""
+    try:
+        return ai.suggest_swaps(db, planner, pe_id, body.reason)
+    except (AIUnavailable, AIFailed, ai.NeedsProfile, NotFound) as e:
+        raise _ai_error(e) from e

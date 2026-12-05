@@ -27,6 +27,7 @@ from overload_api.models import (
 from overload_api.schemas import (
     PR,
     Change,
+    CustomSessionStart,
     FinishOut,
     LoadState,
     PlanItem,
@@ -160,6 +161,70 @@ def start(
         week=program.current_week,
         source="app",
         readiness=readiness.model_dump() if readiness else None,
+        plan=[p.model_dump() for p in plan],
+        changes=[],
+    )
+    db.add(s)
+    db.commit()
+    return get(db, s.id)
+
+
+def default_load(db: Session, ex: Exercise) -> float | None:
+    """Starting weight for an exercise outside the program: its program target if it has one,
+    else the heaviest working set from the last session, else None (calibrate)."""
+    if ex.is_bodyweight:
+        return 0.0
+    program = db.scalars(select(Program).where(Program.status == "active")).first()
+    if program is not None:
+        for day in program.days:
+            for pe in day.exercises:
+                if pe.exercise_id == ex.id and pe.load_kg is not None:
+                    return pe.load_kg
+    prev = previous_sets(db, ex.id)
+    return max(p.load_kg for p in prev) if prev else None
+
+
+def start_custom(db: Session, body: CustomSessionStart) -> SessionOut:
+    """Start a one-off session from a list of exercises. Not tied to the program, so finishing
+    it records history and PRs but doesn't progress program targets or roll the week."""
+    if body.id:
+        existing = db.get(WorkoutSession, body.id)
+        if existing is not None:
+            return get(db, existing.id)
+    current = active_session(db)
+    if current is not None:
+        return get(db, current.id)
+
+    plan: list[PlanItem] = []
+    for order, item in enumerate(body.items):
+        ex = db.get(Exercise, item.exercise_id)
+        if ex is None:
+            raise NotFound(f"exercise {item.exercise_id}")
+        lo, hi = sorted((item.rep_min, item.rep_max))
+        plan.append(
+            PlanItem(
+                program_exercise_id=None,
+                exercise_id=ex.id,
+                name=ex.name,
+                order=order,
+                superset_group=None,
+                sets=item.sets,
+                rep_min=lo,
+                rep_max=hi,
+                target_rir=item.target_rir,
+                rest_sec=item.rest_sec,
+                load_kg=default_load(db, ex),
+                load_increment_kg=ex.load_increment_kg,
+                is_timed=ex.is_timed,
+                is_bodyweight=ex.is_bodyweight,
+                previous=previous_sets(db, ex.id),
+            )
+        )
+    s = WorkoutSession(
+        id=body.id or str(uuid.uuid4()),
+        name=body.name,
+        program_day_id=None,
+        source="app",
         plan=[p.model_dump() for p in plan],
         changes=[],
     )

@@ -281,3 +281,67 @@ class ExerciseHistoryEntry(BaseModel):
     date: datetime
     sets: list[SetOut]
     best_e1rm_kg: float
+
+
+# --- custom sessions & AI ------------------------------------------------------
+
+
+class CustomItem(BaseModel):
+    """One exercise in a session that isn't from the program (AI-made or hand-built)."""
+
+    exercise_id: str
+    sets: int = Field(ge=1, le=10)
+    rep_min: int = Field(ge=1, le=300, description="Seconds for timed exercises")
+    rep_max: int = Field(ge=1, le=300)
+    rest_sec: int = Field(ge=0, le=600)
+    target_rir: int = Field(ge=0, le=5)
+
+
+class CustomSessionStart(BaseModel):
+    id: str | None = Field(default=None, description="Client-generated UUID (idempotency)")
+    name: str = Field(min_length=1, max_length=80)
+    items: list[CustomItem] = Field(min_length=1, max_length=12)
+
+
+class AIStatus(BaseModel):
+    configured: bool
+    model: str
+
+
+class WorkoutRequest(BaseModel):
+    prompt: str = Field(max_length=500, description="What the lifter wants, in their words")
+    minutes: int | None = Field(default=None, ge=15, le=150, description="Defaults to profile")
+
+
+class ProposalItem(CustomItem):
+    name: str
+    primary_muscle: str
+    equipment: str
+    is_timed: bool
+    is_bodyweight: bool
+    load_kg: float | None = Field(description="From history; null means calibrate")
+    familiar: bool = Field(description="Done recently")
+
+
+class WorkoutProposal(BaseModel):
+    name: str
+    rationale: str
+    minutes: int
+    items: list[ProposalItem]
+    adjustments: list[str] = Field(description="What the app changed in the model's draft")
+
+
+class SwapRequest(BaseModel):
+    reason: str = Field(default="", max_length=300)
+
+
+class SwapSuggestion(BaseModel):
+    exercise_id: str
+    name: str
+    equipment: str
+    reason: str
+    familiar: bool
+
+
+class SwapSuggestions(BaseModel):
+    suggestions: list[SwapSuggestion]

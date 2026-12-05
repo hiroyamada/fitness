@@ -39,6 +39,11 @@ export type Overview = S['Overview'];
 export type VolumePoint = S['VolumePoint'];
 export type E1rmPoint = S['E1rmPoint'];
 export type ExerciseHistoryEntry = S['ExerciseHistoryEntry'];
+export type AIStatus = S['AIStatus'];
+export type WorkoutProposal = S['WorkoutProposal'];
+export type ProposalItem = S['ProposalItem'];
+export type CustomItem = S['CustomItem'];
+export type SwapSuggestion = S['SwapSuggestion'];
 
 export class ApiError extends Error {
   constructor(
