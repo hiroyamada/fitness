@@ -34,7 +34,7 @@ Out of scope: payments, social, app-store distribution (run via Expo dev build o
 │ app/ (TypeScript)        │  ──────────────────▶ │ api/  (Python, FastAPI)   │
 │ Expo / React Native      │  typed client gen'd  │ routers → services →      │
 │ local SQLite (offline)   │  from OpenAPI        │ repositories (SQLAlchemy) │
-│ Reanimated, Skia, Haptics│ ◀──────────────────  │ engine/ (pure Python)     │
+│ Reanimated, SVG, Haptics │ ◀──────────────────  │ engine/ (pure Python)     │
 └──────────────────────────┘                      │ llm/   (v2)               │
                                                   └─────────────┬─────────────┘
                                                                │
@@ -48,8 +48,8 @@ Out of scope: payments, social, app-store distribution (run via Expo dev build o
 
 **Stack**
 - `api/`: Python 3.13, FastAPI, Pydantic v2, SQLAlchemy 2.0 + Alembic, `uv` for deps, pytest, ruff, mypy (strict).
-- `app/`: Expo (latest SDK) + React Native, TypeScript strict, Expo Router, TanStack Query, Zod, expo-sqlite + Drizzle for the local store, Jest + React Native Testing Library, Maestro for e2e flows.
-- UI/feel: Reanimated + Gesture Handler, `@gorhom/bottom-sheet`, `expo-haptics`, `expo-blur`, Skia-based charts (`victory-native`), NativeWind or Unistyles for styling. See §6.1.
+- `app/`: Expo (latest SDK) + React Native, TypeScript strict, Expo Router, TanStack Query, AsyncStorage for the offline logger state and outbox (see §5), typed client generated from OpenAPI. Planned: Jest + React Native Testing Library, Maestro for e2e flows.
+- UI/feel: Reanimated + Gesture Handler, `expo-haptics`, hand-rolled `react-native-svg` charts, a custom number-pad sheet, and plain `StyleSheet` with design tokens in `theme/tokens.ts`. See §6.1. (Fewer dependencies than first planned: each one was a thin win over ~50 lines of our own code.)
 - Auth: single-user is fine to start (a hard-coded user / API key). Add proper auth only if you want the practice.
 - Local dev: `docker compose` for Postgres, or just SQLite.
 
@@ -149,12 +149,12 @@ Screens (Expo Router, tab bar: Today · Program · Progress · Profile)
 3. **Logger** (modal stack, the core screen):
    - Exercise cards; set rows pre-filled with targets; **tap the checkmark to complete** (haptic + row animates to done state).
    - Swipe a set row left to delete, right to duplicate; long-press to mark drop set.
-   - Weight/reps entry via a custom **bottom-sheet number pad** with ± plate steps — never the system keyboard.
+   - Weight/reps entry via a custom **number-pad sheet** with ± plate steps — never the system keyboard.
    - Rest timer pinned at the bottom; stored as `rest_ends_at` so it survives backgrounding; local notification when done; (v3) Live Activity / Dynamic Island.
    - Supersets shown as a joined group with a coloured rail.
 4. **Session summary** — engine's diff ("Bench +2.5 kg next time — all sets hit 10 @ RIR 1"), PRs with a small celebration animation.
 5. **Program** — horizontally paged weeks, day cards.
-6. **Progress** — muscle-volume bars and e1RM lines (Skia, animated on mount), muscle heat-map body figure (SVG) for the week.
+6. **Progress** — muscle-volume bars and e1RM lines (SVG), muscle heat-map body figure (SVG) for the week.
 
 ### 6.1 Sleekness budget (what "polished" means here)
 - **Design tokens first**: one file for colour (dark-first), spacing (4-pt grid), radius, type scale (one font family), motion durations. Every component reads tokens — that's most of looking sleek.
@@ -195,7 +195,7 @@ fitness/
   app/
     package.json, app.json
     app/(tabs)/{today,program,progress,profile}.tsx, app/session/[id].tsx, app/onboarding/
-    src/{components/ui/, theme/tokens.ts, features/logger/, db/ (drizzle schema), sync/, api/ (generated)}
+    src/{components/ui/, theme/tokens.ts, features/logger/, sync/ (AsyncStorage outbox), api/ (generated)}
   docker-compose.yml
   Makefile          # make dev, make test, make gen-client
 ```
@@ -225,3 +225,10 @@ M1 first is deliberate: the engine is the riskiest, most interview-relevant logi
 - Explainability as a product feature (`reason` on every change).
 - LLM integration done safely: constrained choices, schema validation, evals.
 - Tradeoffs you chose not to make (Expo over Swift, single-user auth, rule-based v1, engine server-side not on-device).
+
+## 11. As built (Dec 2026)
+
+- Done: everything in v1 (F1–F7). Program generation, double progression with deload, readiness check-in, mesocycle/volume progression, offline logger with outbox sync, progress analytics, PUSH history import.
+- Logger sync: per-set idempotent `PUT /sessions/{id}/sets/{client_uuid}`; the outbox lives in AsyncStorage, coalesces edits per set and retries with backoff. Finish drains it first, so a summary never misses a set.
+- Not yet: LLM features (F8), local notification when rest ends, Live Activity (F10), Maestro e2e.
+

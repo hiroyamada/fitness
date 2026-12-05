@@ -1,19 +1,39 @@
-import { DarkTheme, ThemeProvider } from 'expo-router';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useState } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import AppTabs from '@/components/app-tabs';
 import { color } from '@/theme/tokens';
 
 const theme = {
   ...DarkTheme,
-  colors: { ...DarkTheme.colors, background: color.bg, card: color.surface, primary: color.accent },
+  colors: { ...DarkTheme.colors, background: color.bg, card: color.bg, primary: color.accent, text: color.text, border: color.border },
 };
 
 export default function RootLayout() {
+  const [client] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: { queries: { retry: 1, staleTime: 30_000 } },
+      }),
+  );
+
   return (
-    <ThemeProvider value={theme}>
-      <StatusBar style="light" />
-      <AppTabs />
-    </ThemeProvider>
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: color.bg }}>
+      <QueryClientProvider client={client}>
+        <ThemeProvider value={theme}>
+          <StatusBar style="light" />
+          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.bg } }}>
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="onboarding" options={{ presentation: 'fullScreenModal' }} />
+            <Stack.Screen name="session/[id]" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
+            <Stack.Screen name="summary/[id]" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
+            <Stack.Screen name="exercise/[id]" options={{ presentation: 'card' }} />
+            <Stack.Screen name="history/[id]" options={{ presentation: 'card' }} />
+          </Stack>
+        </ThemeProvider>
+      </QueryClientProvider>
+    </GestureHandlerRootView>
   );
 }

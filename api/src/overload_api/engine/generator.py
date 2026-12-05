@@ -197,6 +197,7 @@ def generate(
             candidates = [e for e in by_pattern.get(pattern, []) if e.id not in used_today]
             if not candidates:
                 continue
+
             # Known exercises first (unused-in-program before reused), then unfamiliar ones.
             # With no history this degrades to "spread variety across repeated day types".
             def rank(e: ExerciseInfo) -> tuple[int, int, bool, str]:

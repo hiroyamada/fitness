@@ -40,14 +40,14 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-class SetIn(BaseModel):
+class EngineSetIn(BaseModel):
     load_kg: float = Field(ge=0)
     reps: int = Field(ge=0)
     rir: int | None = Field(default=None, ge=0, le=10)
     set_type: SetType = SetType.WORKING
 
 
-class TargetIn(BaseModel):
+class EngineTargetIn(BaseModel):
     load_kg: float = Field(ge=0)
     rep_min: int = Field(ge=1)
     rep_max: int = Field(ge=1)
@@ -57,25 +57,25 @@ class TargetIn(BaseModel):
     consecutive_misses: int = Field(default=0, ge=0)
 
 
-class ProgressIn(BaseModel):
-    target: TargetIn
-    sets: list[SetIn]
+class EngineProgressIn(BaseModel):
+    target: EngineTargetIn
+    sets: list[EngineSetIn]
 
 
-class ProgressOut(BaseModel):
+class EngineProgressOut(BaseModel):
     decision: Decision
-    next: TargetIn
+    next: EngineTargetIn
     reason: str
 
 
-@app.post("/engine/progress", response_model=ProgressOut)
-def engine_progress(body: ProgressIn) -> ProgressOut:
+@app.post("/engine/progress", response_model=EngineProgressOut)
+def engine_progress(body: EngineProgressIn) -> EngineProgressOut:
     """Stateless preview of the progression engine (handy for the app before the DB exists)."""
     target = ExerciseTarget(**body.target.model_dump())
     result = progress(target, [LoggedSet(**s.model_dump()) for s in body.sets])
-    return ProgressOut(
+    return EngineProgressOut(
         decision=result.decision,
-        next=TargetIn.model_validate(result.next, from_attributes=True),
+        next=EngineTargetIn.model_validate(result.next, from_attributes=True),
         reason=result.reason,
     )
 

@@ -14,4 +14,14 @@ app/   Expo (React Native, TypeScript), Expo Router, typed client generated from
     make api        # terminal 1: http://localhost:8000/docs
     make ios        # terminal 2: dev build on the iOS simulator (first build takes a while)
 
+Browser instead of the simulator: `make web` (http://localhost:8082).
+
+## Import your PUSH history
+
+Export your data from PUSH (JSON), put it anywhere (files named `PUSH_*` are gitignored), then:
+
+    cd api && uv run overload-import-push ../PUSH_workout_data.json
+
+Re-running is safe: workouts already imported are skipped. lbs are converted to kg; drop sets, unilateral sides and supersets are kept; exercises not in the catalog become custom exercises. Then open the app and go through onboarding: the generator picks lifts you already know and carries over your last weights.
+
 Other: `make check` (lint + typecheck + tests), `make gen-client` after any API change.

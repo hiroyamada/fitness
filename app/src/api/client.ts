@@ -1,5 +1,5 @@
-import createClient from 'openapi-fetch';
 import Constants from 'expo-constants';
+import createClient from 'openapi-fetch';
 
 import type { components, paths } from './schema';
 
@@ -7,7 +7,7 @@ import type { components, paths } from './schema';
  * Typed client generated from the FastAPI OpenAPI schema.
  * Regenerate after changing the API: `make gen-client` from the repo root.
  *
- * The simulator reaches the Mac at localhost. A physical phone needs the Mac's LAN IP,
+ * The simulator and web reach the Mac at localhost. A physical phone needs the Mac's LAN IP,
  * so we derive it from the Metro host the app was loaded from.
  */
 function apiBaseUrl(): string {
@@ -19,5 +19,49 @@ function apiBaseUrl(): string {
 
 export const api = createClient<paths>({ baseUrl: apiBaseUrl() });
 
-export type ProgressIn = components['schemas']['ProgressIn'];
-export type ProgressOut = components['schemas']['ProgressOut'];
+type S = components['schemas'];
+export type Profile = S['ProfileOut'];
+export type ProfileIn = S['ProfileIn'];
+export type Program = S['ProgramOut'];
+export type ProgramDay = S['ProgramDayOut'];
+export type ProgramExercise = S['ProgramExerciseOut'];
+export type Today = S['TodayOut'];
+export type Session = S['SessionOut'];
+export type SessionListItem = S['SessionListItem'];
+export type PlanItem = S['PlanItem'];
+export type SetIn = S['SetIn'];
+export type SetOut = S['SetOut'];
+export type FinishOut = S['FinishOut'];
+export type Change = S['Change'];
+export type Readiness = S['Readiness'];
+export type Exercise = S['ExerciseOut'];
+export type Overview = S['Overview'];
+export type VolumePoint = S['VolumePoint'];
+export type E1rmPoint = S['E1rmPoint'];
+export type ExerciseHistoryEntry = S['ExerciseHistoryEntry'];
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status?: number,
+  ) {
+    super(message);
+  }
+}
+
+/** Unwrap an openapi-fetch result or throw, so TanStack Query sees failures. */
+export async function unwrap<T>(
+  p: Promise<{ data?: T; error?: unknown; response: Response }>,
+): Promise<T> {
+  let res;
+  try {
+    res = await p;
+  } catch {
+    throw new ApiError('Network error — is the API running?');
+  }
+  if (res.error !== undefined || !res.response.ok) {
+    const detail = (res.error as { detail?: unknown } | undefined)?.detail;
+    throw new ApiError(typeof detail === 'string' ? detail : `HTTP ${res.response.status}`, res.response.status);
+  }
+  return res.data as T;
+}

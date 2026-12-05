@@ -2,9 +2,852 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Overload API",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "paths": {
+    "/profile": {
+      "get": {
+        "tags": [
+          "profile"
+        ],
+        "summary": "Get Profile",
+        "operationId": "get_profile_profile_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ProfileOut"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Get Profile Profile Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "profile"
+        ],
+        "summary": "Put Profile",
+        "description": "Create/update the profile (this is onboarding) and, by default, generate a fresh program.",
+        "operationId": "put_profile_profile_put",
+        "parameters": [
+          {
+            "name": "regenerate",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": true,
+              "title": "Regenerate"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgramOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/program": {
+      "get": {
+        "tags": [
+          "program"
+        ],
+        "summary": "Get Program",
+        "operationId": "get_program_program_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ProgramOut"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Get Program Program Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/program/exercises/{pe_id}": {
+      "patch": {
+        "tags": [
+          "program"
+        ],
+        "summary": "Patch Program Exercise",
+        "operationId": "patch_program_exercise_program_exercises__pe_id__patch",
+        "parameters": [
+          {
+            "name": "pe_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Pe Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProgramExercisePatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgramExerciseOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/today": {
+      "get": {
+        "tags": [
+          "program"
+        ],
+        "summary": "Today",
+        "operationId": "today_today_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodayOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sessions": {
+      "post": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Start Session",
+        "operationId": "start_session_sessions_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionStart"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "List Sessions",
+        "operationId": "list_sessions_sessions_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 30,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SessionListItem"
+                  },
+                  "title": "Response List Sessions Sessions Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sessions/{session_id}": {
+      "get": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Get Session",
+        "operationId": "get_session_sessions__session_id__get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Discard Session",
+        "operationId": "discard_session_sessions__session_id__delete",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sessions/{session_id}/sets/{set_id}": {
+      "put": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Put Set",
+        "description": "Idempotent upsert keyed by a client-generated id, so offline retries are safe.",
+        "operationId": "put_set_sessions__session_id__sets__set_id__put",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "set_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Set Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Delete Set",
+        "operationId": "delete_set_sessions__session_id__sets__set_id__delete",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "set_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Set Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sessions/{session_id}/finish": {
+      "post": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Finish Session",
+        "description": "Runs the progression engine. Idempotent: finishing twice returns the same summary.",
+        "operationId": "finish_session_sessions__session_id__finish_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinishOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/exercises": {
+      "get": {
+        "tags": [
+          "exercises"
+        ],
+        "summary": "List Exercises",
+        "operationId": "list_exercises_exercises_get",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "name": "muscle",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Muscle"
+            }
+          },
+          {
+            "name": "pattern",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Pattern"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ExerciseOut"
+                  },
+                  "title": "Response List Exercises Exercises Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "exercises"
+        ],
+        "summary": "Create Exercise",
+        "operationId": "create_exercise_exercises_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExerciseCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExerciseOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/exercises/{exercise_id}": {
+      "get": {
+        "tags": [
+          "exercises"
+        ],
+        "summary": "Get Exercise",
+        "operationId": "get_exercise_exercises__exercise_id__get",
+        "parameters": [
+          {
+            "name": "exercise_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Exercise Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExerciseOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/exercises/{exercise_id}/history": {
+      "get": {
+        "tags": [
+          "exercises"
+        ],
+        "summary": "Exercise History",
+        "operationId": "exercise_history_exercises__exercise_id__history_get",
+        "parameters": [
+          {
+            "name": "exercise_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Exercise Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ExerciseHistoryEntry"
+                  },
+                  "title": "Response Exercise History Exercises  Exercise Id  History Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/analytics/overview": {
+      "get": {
+        "tags": [
+          "analytics"
+        ],
+        "summary": "Overview",
+        "operationId": "overview_analytics_overview_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Overview"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/analytics/volume": {
+      "get": {
+        "tags": [
+          "analytics"
+        ],
+        "summary": "Volume",
+        "operationId": "volume_analytics_volume_get",
+        "parameters": [
+          {
+            "name": "weeks",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 52,
+              "minimum": 1,
+              "default": 8,
+              "title": "Weeks"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VolumePoint"
+                  },
+                  "title": "Response Volume Analytics Volume Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/analytics/e1rm/{exercise_id}": {
+      "get": {
+        "tags": [
+          "analytics"
+        ],
+        "summary": "E1Rm",
+        "operationId": "e1rm_analytics_e1rm__exercise_id__get",
+        "parameters": [
+          {
+            "name": "exercise_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Exercise Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/E1rmPoint"
+                  },
+                  "title": "Response E1Rm Analytics E1Rm  Exercise Id  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "summary": "Health",
@@ -36,7 +879,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ProgressIn"
+                "$ref": "#/components/schemas/EngineProgressIn"
               }
             }
           },
@@ -48,7 +891,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProgressOut"
+                  "$ref": "#/components/schemas/EngineProgressOut"
                 }
               }
             }
@@ -69,37 +912,105 @@
   },
   "components": {
     "schemas": {
+      "Change": {
+        "properties": {
+          "program_exercise_id": {
+            "type": "integer",
+            "title": "Program Exercise Id"
+          },
+          "exercise_id": {
+            "type": "string",
+            "title": "Exercise Id"
+          },
+          "exercise_name": {
+            "type": "string",
+            "title": "Exercise Name"
+          },
+          "decision": {
+            "type": "string",
+            "title": "Decision"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "missed": {
+            "type": "boolean",
+            "title": "Missed",
+            "default": false
+          },
+          "before": {
+            "$ref": "#/components/schemas/LoadState"
+          },
+          "after": {
+            "$ref": "#/components/schemas/LoadState"
+          }
+        },
+        "type": "object",
+        "required": [
+          "program_exercise_id",
+          "exercise_id",
+          "exercise_name",
+          "decision",
+          "reason",
+          "before",
+          "after"
+        ],
+        "title": "Change"
+      },
       "Decision": {
         "type": "string",
         "enum": [
           "increase_load",
+          "increase_reps",
           "chase_reps",
           "hold",
           "deload"
         ],
         "title": "Decision"
       },
-      "HTTPValidationError": {
+      "E1rmPoint": {
         "properties": {
-          "detail": {
-            "items": {
-              "$ref": "#/components/schemas/ValidationError"
-            },
-            "type": "array",
-            "title": "Detail"
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "session_id": {
+            "type": "string",
+            "title": "Session Id"
+          },
+          "e1rm_kg": {
+            "type": "number",
+            "title": "E1Rm Kg"
+          },
+          "load_kg": {
+            "type": "number",
+            "title": "Load Kg"
+          },
+          "reps": {
+            "type": "integer",
+            "title": "Reps"
           }
         },
         "type": "object",
-        "title": "HTTPValidationError"
+        "required": [
+          "date",
+          "session_id",
+          "e1rm_kg",
+          "load_kg",
+          "reps"
+        ],
+        "title": "E1rmPoint"
       },
-      "ProgressIn": {
+      "EngineProgressIn": {
         "properties": {
           "target": {
-            "$ref": "#/components/schemas/TargetIn"
+            "$ref": "#/components/schemas/EngineTargetIn"
           },
           "sets": {
             "items": {
-              "$ref": "#/components/schemas/SetIn"
+              "$ref": "#/components/schemas/EngineSetIn"
             },
             "type": "array",
             "title": "Sets"
@@ -110,15 +1021,15 @@
           "target",
           "sets"
         ],
-        "title": "ProgressIn"
+        "title": "EngineProgressIn"
       },
-      "ProgressOut": {
+      "EngineProgressOut": {
         "properties": {
           "decision": {
             "$ref": "#/components/schemas/Decision"
           },
           "next": {
-            "$ref": "#/components/schemas/TargetIn"
+            "$ref": "#/components/schemas/EngineTargetIn"
           },
           "reason": {
             "type": "string",
@@ -131,9 +1042,9 @@
           "next",
           "reason"
         ],
-        "title": "ProgressOut"
+        "title": "EngineProgressOut"
       },
-      "SetIn": {
+      "EngineSetIn": {
         "properties": {
           "load_kg": {
             "type": "number",
@@ -168,18 +1079,9 @@
           "load_kg",
           "reps"
         ],
-        "title": "SetIn"
+        "title": "EngineSetIn"
       },
-      "SetType": {
-        "type": "string",
-        "enum": [
-          "warmup",
-          "working",
-          "drop"
-        ],
-        "title": "SetType"
-      },
-      "TargetIn": {
+      "EngineTargetIn": {
         "properties": {
           "load_kg": {
             "type": "number",
@@ -228,7 +1130,1472 @@
           "target_rir",
           "sets"
         ],
-        "title": "TargetIn"
+        "title": "EngineTargetIn"
+      },
+      "ExerciseCreate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 2,
+            "title": "Name"
+          },
+          "primary_muscle": {
+            "type": "string",
+            "title": "Primary Muscle"
+          },
+          "secondary_muscles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Secondary Muscles",
+            "default": []
+          },
+          "equipment": {
+            "type": "string",
+            "enum": [
+              "barbell",
+              "dumbbell",
+              "cable",
+              "machine",
+              "bodyweight"
+            ],
+            "title": "Equipment"
+          },
+          "pattern": {
+            "type": "string",
+            "title": "Pattern"
+          },
+          "is_compound": {
+            "type": "boolean",
+            "title": "Is Compound",
+            "default": false
+          },
+          "is_bodyweight": {
+            "type": "boolean",
+            "title": "Is Bodyweight",
+            "default": false
+          },
+          "is_timed": {
+            "type": "boolean",
+            "title": "Is Timed",
+            "default": false
+          },
+          "load_increment_kg": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Load Increment Kg",
+            "default": 2.5
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "primary_muscle",
+          "equipment",
+          "pattern"
+        ],
+        "title": "ExerciseCreate"
+      },
+      "ExerciseHistoryEntry": {
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "title": "Session Id"
+          },
+          "date": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Date"
+          },
+          "sets": {
+            "items": {
+              "$ref": "#/components/schemas/SetOut"
+            },
+            "type": "array",
+            "title": "Sets"
+          },
+          "best_e1rm_kg": {
+            "type": "number",
+            "title": "Best E1Rm Kg"
+          }
+        },
+        "type": "object",
+        "required": [
+          "session_id",
+          "date",
+          "sets",
+          "best_e1rm_kg"
+        ],
+        "title": "ExerciseHistoryEntry"
+      },
+      "ExerciseOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "primary_muscle": {
+            "type": "string",
+            "title": "Primary Muscle"
+          },
+          "secondary_muscles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Secondary Muscles"
+          },
+          "equipment": {
+            "type": "string",
+            "title": "Equipment"
+          },
+          "pattern": {
+            "type": "string",
+            "title": "Pattern"
+          },
+          "is_compound": {
+            "type": "boolean",
+            "title": "Is Compound"
+          },
+          "load_increment_kg": {
+            "type": "number",
+            "title": "Load Increment Kg"
+          },
+          "is_bodyweight": {
+            "type": "boolean",
+            "title": "Is Bodyweight"
+          },
+          "is_timed": {
+            "type": "boolean",
+            "title": "Is Timed"
+          },
+          "is_custom": {
+            "type": "boolean",
+            "title": "Is Custom"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "primary_muscle",
+          "secondary_muscles",
+          "equipment",
+          "pattern",
+          "is_compound",
+          "load_increment_kg",
+          "is_bodyweight",
+          "is_timed",
+          "is_custom"
+        ],
+        "title": "ExerciseOut"
+      },
+      "FinishOut": {
+        "properties": {
+          "session": {
+            "$ref": "#/components/schemas/SessionOut"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/Change"
+            },
+            "type": "array",
+            "title": "Changes"
+          },
+          "prs": {
+            "items": {
+              "$ref": "#/components/schemas/PR"
+            },
+            "type": "array",
+            "title": "Prs"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/Totals"
+          },
+          "week_completed": {
+            "type": "boolean",
+            "title": "Week Completed"
+          },
+          "program_week": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Program Week"
+          },
+          "program_mesocycle": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Program Mesocycle"
+          },
+          "week_notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Week Notes",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "session",
+          "changes",
+          "prs",
+          "totals",
+          "week_completed",
+          "program_week",
+          "program_mesocycle"
+        ],
+        "title": "FinishOut"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "LiftSummary": {
+        "properties": {
+          "exercise_id": {
+            "type": "string",
+            "title": "Exercise Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "sessions": {
+            "type": "integer",
+            "title": "Sessions"
+          },
+          "latest_e1rm_kg": {
+            "type": "number",
+            "title": "Latest E1Rm Kg"
+          },
+          "change_4w_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change 4W Kg"
+          },
+          "sparkline": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Sparkline"
+          }
+        },
+        "type": "object",
+        "required": [
+          "exercise_id",
+          "name",
+          "sessions",
+          "latest_e1rm_kg",
+          "change_4w_kg",
+          "sparkline"
+        ],
+        "title": "LiftSummary"
+      },
+      "LoadState": {
+        "properties": {
+          "load_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Load Kg"
+          },
+          "rep_min": {
+            "type": "integer",
+            "title": "Rep Min"
+          },
+          "rep_max": {
+            "type": "integer",
+            "title": "Rep Max"
+          }
+        },
+        "type": "object",
+        "required": [
+          "load_kg",
+          "rep_min",
+          "rep_max"
+        ],
+        "title": "LoadState"
+      },
+      "Overview": {
+        "properties": {
+          "sessions_total": {
+            "type": "integer",
+            "title": "Sessions Total"
+          },
+          "sessions_this_week": {
+            "type": "integer",
+            "title": "Sessions This Week"
+          },
+          "sets_this_week": {
+            "type": "integer",
+            "title": "Sets This Week"
+          },
+          "streak_weeks": {
+            "type": "integer",
+            "title": "Streak Weeks"
+          },
+          "first_session": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Session"
+          },
+          "top_lifts": {
+            "items": {
+              "$ref": "#/components/schemas/LiftSummary"
+            },
+            "type": "array",
+            "title": "Top Lifts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sessions_total",
+          "sessions_this_week",
+          "sets_this_week",
+          "streak_weeks",
+          "first_session",
+          "top_lifts"
+        ],
+        "title": "Overview"
+      },
+      "PR": {
+        "properties": {
+          "exercise_id": {
+            "type": "string",
+            "title": "Exercise Id"
+          },
+          "exercise_name": {
+            "type": "string",
+            "title": "Exercise Name"
+          },
+          "e1rm_kg": {
+            "type": "number",
+            "title": "E1Rm Kg"
+          },
+          "previous_best_kg": {
+            "type": "number",
+            "title": "Previous Best Kg"
+          }
+        },
+        "type": "object",
+        "required": [
+          "exercise_id",
+          "exercise_name",
+          "e1rm_kg",
+          "previous_best_kg"
+        ],
+        "title": "PR"
+      },
+      "PlanItem": {
+        "properties": {
+          "program_exercise_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Program Exercise Id"
+          },
+          "exercise_id": {
+            "type": "string",
+            "title": "Exercise Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "order": {
+            "type": "integer",
+            "title": "Order"
+          },
+          "superset_group": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Superset Group"
+          },
+          "sets": {
+            "type": "integer",
+            "title": "Sets"
+          },
+          "rep_min": {
+            "type": "integer",
+            "title": "Rep Min"
+          },
+          "rep_max": {
+            "type": "integer",
+            "title": "Rep Max"
+          },
+          "target_rir": {
+            "type": "integer",
+            "title": "Target Rir"
+          },
+          "rest_sec": {
+            "type": "integer",
+            "title": "Rest Sec"
+          },
+          "load_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Load Kg"
+          },
+          "load_increment_kg": {
+            "type": "number",
+            "title": "Load Increment Kg"
+          },
+          "is_timed": {
+            "type": "boolean",
+            "title": "Is Timed"
+          },
+          "is_bodyweight": {
+            "type": "boolean",
+            "title": "Is Bodyweight"
+          },
+          "previous": {
+            "items": {
+              "$ref": "#/components/schemas/PrevSet"
+            },
+            "type": "array",
+            "title": "Previous",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "program_exercise_id",
+          "exercise_id",
+          "name",
+          "order",
+          "superset_group",
+          "sets",
+          "rep_min",
+          "rep_max",
+          "target_rir",
+          "rest_sec",
+          "load_kg",
+          "load_increment_kg",
+          "is_timed",
+          "is_bodyweight"
+        ],
+        "title": "PlanItem"
+      },
+      "PrevSet": {
+        "properties": {
+          "load_kg": {
+            "type": "number",
+            "title": "Load Kg"
+          },
+          "reps": {
+            "type": "integer",
+            "title": "Reps"
+          }
+        },
+        "type": "object",
+        "required": [
+          "load_kg",
+          "reps"
+        ],
+        "title": "PrevSet"
+      },
+      "ProfileIn": {
+        "properties": {
+          "goal": {
+            "type": "string",
+            "enum": [
+              "hypertrophy",
+              "strength"
+            ],
+            "title": "Goal",
+            "default": "hypertrophy"
+          },
+          "experience": {
+            "type": "string",
+            "enum": [
+              "beginner",
+              "intermediate",
+              "advanced"
+            ],
+            "title": "Experience",
+            "default": "intermediate"
+          },
+          "days_per_week": {
+            "type": "integer",
+            "maximum": 6.0,
+            "minimum": 1.0,
+            "title": "Days Per Week",
+            "default": 4
+          },
+          "session_minutes": {
+            "type": "integer",
+            "maximum": 180.0,
+            "minimum": 20.0,
+            "title": "Session Minutes",
+            "default": 60
+          },
+          "equipment": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "barbell",
+                "dumbbell",
+                "cable",
+                "machine"
+              ]
+            },
+            "type": "array",
+            "title": "Equipment",
+            "default": [
+              "barbell",
+              "dumbbell",
+              "cable",
+              "machine"
+            ]
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "kg",
+              "lbs"
+            ],
+            "title": "Unit",
+            "default": "kg"
+          },
+          "timezone": {
+            "type": "string",
+            "title": "Timezone",
+            "default": "UTC"
+          }
+        },
+        "type": "object",
+        "title": "ProfileIn"
+      },
+      "ProfileOut": {
+        "properties": {
+          "goal": {
+            "type": "string",
+            "enum": [
+              "hypertrophy",
+              "strength"
+            ],
+            "title": "Goal",
+            "default": "hypertrophy"
+          },
+          "experience": {
+            "type": "string",
+            "enum": [
+              "beginner",
+              "intermediate",
+              "advanced"
+            ],
+            "title": "Experience",
+            "default": "intermediate"
+          },
+          "days_per_week": {
+            "type": "integer",
+            "maximum": 6.0,
+            "minimum": 1.0,
+            "title": "Days Per Week",
+            "default": 4
+          },
+          "session_minutes": {
+            "type": "integer",
+            "maximum": 180.0,
+            "minimum": 20.0,
+            "title": "Session Minutes",
+            "default": 60
+          },
+          "equipment": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "barbell",
+                "dumbbell",
+                "cable",
+                "machine"
+              ]
+            },
+            "type": "array",
+            "title": "Equipment",
+            "default": [
+              "barbell",
+              "dumbbell",
+              "cable",
+              "machine"
+            ]
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "kg",
+              "lbs"
+            ],
+            "title": "Unit",
+            "default": "kg"
+          },
+          "timezone": {
+            "type": "string",
+            "title": "Timezone",
+            "default": "UTC"
+          }
+        },
+        "type": "object",
+        "title": "ProfileOut"
+      },
+      "ProgramDayOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "day_index": {
+            "type": "integer",
+            "title": "Day Index"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "exercises": {
+            "items": {
+              "$ref": "#/components/schemas/ProgramExerciseOut"
+            },
+            "type": "array",
+            "title": "Exercises"
+          },
+          "done_this_week": {
+            "type": "boolean",
+            "title": "Done This Week",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "day_index",
+          "name",
+          "kind",
+          "exercises"
+        ],
+        "title": "ProgramDayOut"
+      },
+      "ProgramExerciseOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "exercise": {
+            "$ref": "#/components/schemas/ExerciseOut"
+          },
+          "order": {
+            "type": "integer",
+            "title": "Order"
+          },
+          "superset_group": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Superset Group"
+          },
+          "sets": {
+            "type": "integer",
+            "title": "Sets"
+          },
+          "rep_min": {
+            "type": "integer",
+            "title": "Rep Min"
+          },
+          "rep_max": {
+            "type": "integer",
+            "title": "Rep Max"
+          },
+          "target_rir": {
+            "type": "integer",
+            "title": "Target Rir"
+          },
+          "rest_sec": {
+            "type": "integer",
+            "title": "Rest Sec"
+          },
+          "load_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Load Kg"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "exercise",
+          "order",
+          "superset_group",
+          "sets",
+          "rep_min",
+          "rep_max",
+          "target_rir",
+          "rest_sec",
+          "load_kg"
+        ],
+        "title": "ProgramExerciseOut"
+      },
+      "ProgramExercisePatch": {
+        "properties": {
+          "exercise_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exercise Id"
+          },
+          "sets": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sets"
+          },
+          "rep_min": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rep Min"
+          },
+          "rep_max": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rep Max"
+          },
+          "target_rir": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 5.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Rir"
+          },
+          "rest_sec": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 600.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rest Sec"
+          },
+          "load_kg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Load Kg"
+          }
+        },
+        "type": "object",
+        "title": "ProgramExercisePatch"
+      },
+      "ProgramOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "split": {
+            "type": "string",
+            "title": "Split"
+          },
+          "mesocycle": {
+            "type": "integer",
+            "title": "Mesocycle"
+          },
+          "current_week": {
+            "type": "integer",
+            "title": "Current Week"
+          },
+          "weeks_per_mesocycle": {
+            "type": "integer",
+            "title": "Weeks Per Mesocycle"
+          },
+          "is_deload_week": {
+            "type": "boolean",
+            "title": "Is Deload Week"
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/ProgramDayOut"
+            },
+            "type": "array",
+            "title": "Days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "split",
+          "mesocycle",
+          "current_week",
+          "weeks_per_mesocycle",
+          "is_deload_week",
+          "days"
+        ],
+        "title": "ProgramOut"
+      },
+      "Readiness": {
+        "properties": {
+          "sleep": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Sleep"
+          },
+          "stress": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Stress"
+          },
+          "soreness": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Soreness"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sleep",
+          "stress",
+          "soreness"
+        ],
+        "title": "Readiness"
+      },
+      "SessionListItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Started At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "set_count": {
+            "type": "integer",
+            "title": "Set Count"
+          },
+          "exercise_count": {
+            "type": "integer",
+            "title": "Exercise Count"
+          },
+          "volume_kg": {
+            "type": "number",
+            "title": "Volume Kg"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "started_at",
+          "finished_at",
+          "source",
+          "set_count",
+          "exercise_count",
+          "volume_kg"
+        ],
+        "title": "SessionListItem"
+      },
+      "SessionOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "program_day_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Program Day Id"
+          },
+          "mesocycle": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mesocycle"
+          },
+          "week": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Week"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Started At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "readiness": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Readiness"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "plan": {
+            "items": {
+              "$ref": "#/components/schemas/PlanItem"
+            },
+            "type": "array",
+            "title": "Plan"
+          },
+          "sets": {
+            "items": {
+              "$ref": "#/components/schemas/SetOut"
+            },
+            "type": "array",
+            "title": "Sets"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/Change"
+            },
+            "type": "array",
+            "title": "Changes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "program_day_id",
+          "mesocycle",
+          "week",
+          "started_at",
+          "finished_at",
+          "source",
+          "readiness",
+          "plan",
+          "sets",
+          "changes"
+        ],
+        "title": "SessionOut"
+      },
+      "SessionStart": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id",
+            "description": "Client-generated UUID (idempotency)"
+          },
+          "program_day_id": {
+            "type": "integer",
+            "title": "Program Day Id"
+          },
+          "readiness": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Readiness"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "program_day_id"
+        ],
+        "title": "SessionStart"
+      },
+      "SetIn": {
+        "properties": {
+          "exercise_id": {
+            "type": "string",
+            "title": "Exercise Id"
+          },
+          "exercise_order": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Exercise Order"
+          },
+          "set_index": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Set Index"
+          },
+          "set_type": {
+            "type": "string",
+            "enum": [
+              "warmup",
+              "working",
+              "drop"
+            ],
+            "title": "Set Type",
+            "default": "working"
+          },
+          "load_kg": {
+            "type": "number",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Load Kg"
+          },
+          "reps": {
+            "type": "integer",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Reps"
+          },
+          "rir": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rir"
+          },
+          "side": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "left",
+                  "right"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Side"
+          },
+          "superset_group": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Superset Group"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "exercise_id",
+          "exercise_order",
+          "set_index",
+          "load_kg",
+          "reps"
+        ],
+        "title": "SetIn"
+      },
+      "SetOut": {
+        "properties": {
+          "exercise_id": {
+            "type": "string",
+            "title": "Exercise Id"
+          },
+          "exercise_order": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Exercise Order"
+          },
+          "set_index": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Set Index"
+          },
+          "set_type": {
+            "type": "string",
+            "enum": [
+              "warmup",
+              "working",
+              "drop"
+            ],
+            "title": "Set Type",
+            "default": "working"
+          },
+          "load_kg": {
+            "type": "number",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Load Kg"
+          },
+          "reps": {
+            "type": "integer",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Reps"
+          },
+          "rir": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rir"
+          },
+          "side": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "left",
+                  "right"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Side"
+          },
+          "superset_group": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Superset Group"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "exercise_id",
+          "exercise_order",
+          "set_index",
+          "load_kg",
+          "reps",
+          "id"
+        ],
+        "title": "SetOut"
+      },
+      "SetType": {
+        "type": "string",
+        "enum": [
+          "warmup",
+          "working",
+          "drop"
+        ],
+        "title": "SetType"
+      },
+      "TodayOut": {
+        "properties": {
+          "program_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Program Id"
+          },
+          "day": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProgramDayOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "week": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Week"
+          },
+          "mesocycle": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mesocycle"
+          },
+          "is_deload_week": {
+            "type": "boolean",
+            "title": "Is Deload Week"
+          },
+          "active_session_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active Session Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "program_id",
+          "day",
+          "week",
+          "mesocycle",
+          "is_deload_week",
+          "active_session_id"
+        ],
+        "title": "TodayOut"
+      },
+      "Totals": {
+        "properties": {
+          "sets": {
+            "type": "integer",
+            "title": "Sets"
+          },
+          "volume_kg": {
+            "type": "number",
+            "title": "Volume Kg"
+          },
+          "duration_sec": {
+            "type": "integer",
+            "title": "Duration Sec"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sets",
+          "volume_kg",
+          "duration_sec"
+        ],
+        "title": "Totals"
       },
       "ValidationError": {
         "properties": {
@@ -269,6 +2636,30 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "VolumePoint": {
+        "properties": {
+          "week_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Week Start"
+          },
+          "muscle": {
+            "type": "string",
+            "title": "Muscle"
+          },
+          "sets": {
+            "type": "number",
+            "title": "Sets"
+          }
+        },
+        "type": "object",
+        "required": [
+          "week_start",
+          "muscle",
+          "sets"
+        ],
+        "title": "VolumePoint"
       }
     }
   }

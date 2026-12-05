@@ -5,26 +5,33 @@ import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-na
 
 import { motion } from '@/theme/tokens';
 
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
 type Props = Omit<PressableProps, 'style' | 'children'> & {
   style?: StyleProp<ViewStyle>;
   haptic?: 'light' | 'medium' | 'none';
   children: ReactNode;
 };
 
-/** Pressable that springs down slightly and gives a haptic tick. Base for every tappable. */
-export function PressableScale({ style, haptic = 'light', onPressIn, onPress, children, ...rest }: Props) {
+/**
+ * Pressable that springs down slightly and gives a haptic tick. Base for every tappable.
+ * The Pressable itself is animated so layout styles (flex, width) apply to the touch target.
+ */
+export function PressableScale({ style, haptic = 'light', onPressIn, onPressOut, onPress, children, ...rest }: Props) {
   const scale = useSharedValue(1);
   const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
 
   return (
-    <Pressable
+    <AnimatedPressable
       {...rest}
+      style={[style, animated]}
       onPressIn={(e) => {
         scale.set(withSpring(motion.pressScale, motion.spring));
         onPressIn?.(e);
       }}
-      onPressOut={() => {
+      onPressOut={(e) => {
         scale.set(withSpring(1, motion.spring));
+        onPressOut?.(e);
       }}
       onPress={(e) => {
         if (haptic !== 'none') {
@@ -34,7 +41,7 @@ export function PressableScale({ style, haptic = 'light', onPressIn, onPress, ch
         }
         onPress?.(e);
       }}>
-      <Animated.View style={[style, animated]}>{children}</Animated.View>
-    </Pressable>
+      {children}
+    </AnimatedPressable>
   );
 }
