@@ -8,3 +8,12 @@ PUSH_*
 data/
 *.db
 deploy/.requirements.txt
+
+# editor / agent config
+.claude/
+**/.claude/
+**/.vscode/*
+!**/.vscode/extensions.json
+
+# deploy
+deploy/deploy.env

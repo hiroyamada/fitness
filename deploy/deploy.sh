@@ -1,15 +1,19 @@
 #!/usr/bin/env bash
 # Deploy the API and the web app to the home server over SSH.
 #
-#   deploy/deploy.sh                 # build, sync, migrate, restart
-#   deploy/deploy.sh --seed-db       # first time only: copy this Mac's database to the server
+#   OVERLOAD_HOST=user@my-server deploy/deploy.sh             # build, sync, migrate, restart
+#   OVERLOAD_HOST=user@my-server deploy/deploy.sh --seed-db   # first time only: copy the local database up
+#
+# OVERLOAD_HOST can also live in deploy/deploy.env (gitignored; see deploy/deploy.env.example).
 #
 # Server layout (~/overload):  app/ (code, replaced on every deploy)  venv/  data/overload.db
 #                              backups/ (DB copy before every migration)  overload.env (optional)
 set -euo pipefail
 
-HOST="${OVERLOAD_HOST:-user@your-server}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+# shellcheck disable=SC1091
+[[ -f "$ROOT/deploy/deploy.env" ]] && source "$ROOT/deploy/deploy.env"
+HOST="${OVERLOAD_HOST:?Set OVERLOAD_HOST (user@host) or create deploy/deploy.env, see deploy/deploy.env.example}"
 SEED_DB=0
 [[ "${1:-}" == "--seed-db" ]] && SEED_DB=1
 
@@ -38,7 +42,7 @@ if [[ $SEED_DB == 1 ]]; then
     echo "The server already has a database; refusing to overwrite it." >&2
     exit 1
   fi
-  echo "==> Copying this Mac's database to the server"
+  echo "==> Copying the local database to the server"
   TMP="$(mktemp -d)"
   sqlite3 api/data/overload.db ".backup '$TMP/overload.db'"
   rsync -a "$TMP/overload.db" "$HOST:overload/data/overload.db"
