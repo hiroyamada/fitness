@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import type { Session } from '@/api/client';
+import type { PlanItem, Session } from '@/api/client';
 import { uuid } from '@/lib/uuid';
 import { enqueue, subscribe } from '@/sync/outbox';
 
@@ -132,5 +132,12 @@ export function useLogger(session: Session | undefined) {
     [apply],
   );
 
-  return { state, pending, edit, toggle, addSet, removeRow, setRest };
+  const swapItem = useCallback(
+    (b: number, item: PlanItem) => {
+      apply({ type: 'swapItem', b, item, newId: uuid });
+    },
+    [apply],
+  );
+
+  return { state, pending, edit, toggle, addSet, removeRow, setRest, swapItem };
 }

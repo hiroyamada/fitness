@@ -234,6 +234,45 @@ def start_custom(db: Session, body: CustomSessionStart) -> SessionOut:
     return get(db, s.id)
 
 
+def replace_item(db: Session, session_id: str, order: int, exercise_id: str) -> SessionOut:
+    """Swap one exercise in this workout for another. Only this session changes: the slot is
+    detached from the program (so finishing won't progress the old target with the new lift's
+    sets), and any sets already logged for the old exercise in that slot are removed."""
+    s = _load(db, session_id)
+    if s.finished_at is not None:
+        raise Conflict("cannot change a finished session")
+    ex = db.get(Exercise, exercise_id)
+    if ex is None:
+        raise NotFound(f"exercise {exercise_id}")
+    plan = [PlanItem.model_validate(p) for p in s.plan]
+    idx = next((i for i, p in enumerate(plan) if p.order == order), None)
+    if idx is None:
+        raise NotFound(f"plan item {order}")
+    old = plan[idx]
+    if old.exercise_id == ex.id:
+        return get(db, s.id)
+    for ls in list(s.sets):
+        if ls.exercise_order == order and ls.exercise_id == old.exercise_id:
+            db.delete(ls)
+    plan[idx] = old.model_copy(
+        update={
+            "program_exercise_id": None,
+            "exercise_id": ex.id,
+            "name": ex.name,
+            "load_kg": default_load(db, ex),
+            "load_increment_kg": ex.load_increment_kg,
+            "is_timed": ex.is_timed,
+            "is_bodyweight": ex.is_bodyweight,
+            "previous": previous_sets(db, ex.id),
+            "notes": f"Replaces {old.name}",
+        }
+    )
+    s.plan = [p.model_dump() for p in plan]
+    db.commit()
+    db.expire_all()
+    return get(db, s.id)
+
+
 def upsert_set(db: Session, session_id: str, set_id: str, body: SetIn) -> LoggedSet:
     s = db.get(WorkoutSession, session_id)
     if s is None:

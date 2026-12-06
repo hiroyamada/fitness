@@ -132,6 +132,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/sessions/{session_id}/plan/{order}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Replace Plan Item
+         * @description Replace one exercise in an unfinished workout. The program itself is unchanged.
+         */
+        put: operations["replace_plan_item_sessions__session_id__plan__order__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/sessions/{session_id}/sets/{set_id}": {
         parameters: {
             query?: never;
@@ -694,6 +714,11 @@ export interface components {
             previous?: components["schemas"]["PrevSet"][];
             /** Notes */
             notes?: string | null;
+        };
+        /** PlanItemReplace */
+        PlanItemReplace: {
+            /** Exercise Id */
+            exercise_id: string;
         };
         /** PrevSet */
         PrevSet: {
@@ -1446,6 +1471,42 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    replace_plan_item_sessions__session_id__plan__order__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanItemReplace"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionOut"];
+                };
             };
             /** @description Validation Error */
             422: {

@@ -19,10 +19,11 @@ type Props = {
   onToggle: (b: number, r: number) => void;
   onAdd: (b: number, type: 'working' | 'drop') => void;
   onRemove: (b: number, r: number) => void;
+  onReplace: (b: number) => void;
   openPad: (req: NumPadRequest) => void;
 };
 
-function ExerciseCardImpl({ block, b, unit, inSuperset, onEdit, onToggle, onAdd, onRemove, openPad }: Props) {
+function ExerciseCardImpl({ block, b, unit, inSuperset, onEdit, onToggle, onAdd, onRemove, onReplace, openPad }: Props) {
   const { item, rows } = block;
   const weighted = !(item.is_bodyweight && (item.load_kg ?? 0) === 0);
   const allDone = rows.length > 0 && rows.every((r) => r.done);
@@ -75,6 +76,11 @@ function ExerciseCardImpl({ block, b, unit, inSuperset, onEdit, onToggle, onAdd,
               </Text>
             ) : null}
           </View>
+          <PressableScale onPress={() => onReplace(b)} style={styles.replaceBtn} accessibilityLabel={`Replace ${item.name}`}>
+            <Text variant="label" tone="muted">
+              ⇄ Replace
+            </Text>
+          </PressableScale>
         </View>
       </PressableScale>
 
@@ -195,5 +201,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   checkOn: { backgroundColor: color.accent },
+  replaceBtn: {
+    alignSelf: 'flex-start',
+    paddingVertical: 6,
+    paddingHorizontal: space.sm,
+    borderRadius: radius.pill,
+    backgroundColor: color.surfaceRaised,
+  },
   addBtn: { paddingVertical: space.sm, paddingHorizontal: space.md },
 });

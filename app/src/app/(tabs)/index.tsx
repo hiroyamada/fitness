@@ -7,6 +7,7 @@ import {
   Badge,
   Button,
   Card,
+  Chip,
   ErrorCard,
   FadeInView,
   PressableScale,
@@ -17,7 +18,7 @@ import {
   ui,
 } from '@/components/ui';
 import { formatLoad, repRange } from '@/lib/units';
-import { useProfile, useStartSession, useToday, useUnit } from '@/lib/queries';
+import { useProfile, useProgram, useStartSession, useToday, useUnit } from '@/lib/queries';
 import { uuid } from '@/lib/uuid';
 import { color, radius, space } from '@/theme/tokens';
 
@@ -50,8 +51,10 @@ export default function TodayScreen() {
   const profile = useProfile();
   const today = useToday();
   const unit = useUnit();
+  const program = useProgram();
   const start = useStartSession();
   const [readiness, setReadiness] = useState<Partial<Readiness>>({});
+  const [pickedDayId, setPickedDayId] = useState<number | null>(null);
 
   if (profile.isLoading || today.isLoading) {
     return (
@@ -93,13 +96,29 @@ export default function TodayScreen() {
     );
   }
 
-  const day = t.day;
+  // Any day of the plan can be done today; finished ones are marked and can be repeated.
+  const days = program.data?.days ?? [];
+  const day = days.find((d) => d.id === pickedDayId) ?? t.day;
+  const dayPicker =
+    days.length > 1 ? (
+      <View style={styles.days}>
+        {days.map((d) => (
+          <Chip
+            key={d.id}
+            label={d.done_this_week ? `\u2713 ${d.name}` : d.name}
+            on={d.id === day?.id}
+            onPress={() => setPickedDayId(d.id)}
+          />
+        ))}
+      </View>
+    ) : null;
   if (!day) {
     return (
       <Screen title="Week done" subtitle={`Week ${t.week ?? '—'}`}>
         <Card>
-          <Text>All workouts for this week are complete. Rest up.</Text>
+          <Text>All workouts for this week are complete. Rest up, or pick a day to repeat.</Text>
         </Card>
+        {dayPicker}
         <PlanSomethingElse />
       </Screen>
     );
@@ -126,7 +145,14 @@ export default function TodayScreen() {
           <Button label={complete ? 'Start workout' : 'Start without check-in'} onPress={onStart} loading={start.isPending} />
         </View>
       }>
-      <FadeInView>
+      {dayPicker}
+      {days.find((d) => d.id === day.id)?.done_this_week ? (
+        <Text variant="caption" tone="faint">
+          Already done this week. Repeating it still updates your weights; the week moves on once every day is done.
+        </Text>
+      ) : null}
+
+      <FadeInView key={day.id}>
         <Card>
           <View style={ui.between}>
             <Text variant="label" tone="muted">
@@ -207,6 +233,7 @@ export default function TodayScreen() {
 
 const styles = StyleSheet.create({
   pills: { flexDirection: 'row', gap: space.sm },
+  days: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   pill: {
     flex: 1,
     height: 40,

@@ -214,3 +214,45 @@ def test_custom_exercise_and_listing(client: TestClient) -> None:
     )
     names = [e["name"] for e in client.get("/exercises", params={"q": "landmine"}).json()]
     assert names == ["Landmine Press"]
+
+
+def test_replace_item_in_session_only(client: TestClient) -> None:
+    prog = onboard(client)
+    day = prog["days"][0]
+    s = start(client, day["id"])
+    item = s["plan"][1]
+    old_set = {
+        "exercise_id": item["exercise_id"],
+        "exercise_order": item["order"],
+        "set_index": 0,
+        "load_kg": 40,
+        "reps": 8,
+    }
+    client.put(f"/sessions/{s['id']}/sets/{uuid.uuid4()}", json=old_set)
+
+    r = client.put(
+        f"/sessions/{s['id']}/plan/{item['order']}", json={"exercise_id": "goblet-squat"}
+    )
+    assert r.status_code == 200, r.text
+    new = r.json()["plan"][1]
+    assert new["exercise_id"] == "goblet-squat" and new["name"] == "Goblet Squat"
+    assert new["program_exercise_id"] is None
+    assert (new["sets"], new["rep_min"], new["order"]) == (
+        item["sets"],
+        item["rep_min"],
+        item["order"],
+    )
+    assert r.json()["sets"] == []  # the old lift's logged set went with it
+
+    # The program slot is untouched and isn't progressed by the replacement's sets.
+    log_plan(client, r.json())
+    fin = client.post(f"/sessions/{s['id']}/finish").json()
+    assert all(c["exercise_id"] != "goblet-squat" for c in fin["changes"])
+    slot = client.get("/program").json()["days"][0]["exercises"][1]
+    assert slot["exercise"]["id"] == item["exercise_id"]
+
+    bad = client.put(f"/sessions/{s['id']}/plan/0", json={"exercise_id": "goblet-squat"})
+    assert bad.status_code == 409
+    assert (
+        client.put(f"/sessions/{uuid.uuid4()}/plan/0", json={"exercise_id": "x"}).status_code == 404
+    )

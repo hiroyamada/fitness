@@ -136,6 +136,21 @@ export function useDiscardSession() {
   });
 }
 
+/** Swap one exercise in an unfinished workout for another. The program is unchanged. */
+export function useReplaceItem() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ sessionId, order, exerciseId }: { sessionId: string; order: number; exerciseId: string }) =>
+      unwrap(
+        api.PUT('/sessions/{session_id}/plan/{order}', {
+          params: { path: { session_id: sessionId, order } },
+          body: { exercise_id: exerciseId },
+        }),
+      ),
+    onSuccess: (s: Session) => qc.setQueryData(keys.session(s.id), s),
+  });
+}
+
 export function usePatchProgramExercise() {
   const qc = useQueryClient();
   return useMutation({

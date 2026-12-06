@@ -30,7 +30,8 @@ export type Action =
   | { type: 'add'; b: number; setType: SetType; id: string }
   | { type: 'remove'; b: number; r: number }
   | { type: 'rest'; endsAt: number | null; total?: number }
-  | { type: 'replace'; state: LoggerState };
+  | { type: 'replace'; state: LoggerState }
+  | { type: 'swapItem'; b: number; item: PlanItem; newId: () => string };
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
@@ -45,38 +46,41 @@ function defaultLoad(item: PlanItem, i: number): number {
   return item.previous?.[i]?.load_kg ?? item.previous?.[0]?.load_kg ?? 0;
 }
 
+/** Rows for one plan item: sets already logged, then fresh rows up to the planned count. */
+export function blockFor(item: PlanItem, sets: Session['sets'], newId: () => string): Block {
+  const logged: Row[] = sets
+    .filter((s) => s.exercise_order === item.order && s.exercise_id === item.exercise_id)
+    .sort((a, b) => a.set_index - b.set_index)
+    .map((s) => ({
+      id: s.id,
+      set_index: s.set_index,
+      set_type: (s.set_type ?? 'working') as SetType,
+      load_kg: s.load_kg,
+      reps: s.reps,
+      done: true,
+    }));
+  const usedIdx = new Set(logged.map((r) => r.set_index));
+  const rows = [...logged];
+  for (let i = 0; rows.filter((r) => r.set_type === 'working').length < item.sets; i++) {
+    if (usedIdx.has(i)) continue;
+    rows.push({
+      id: newId(),
+      set_index: i,
+      set_type: 'working',
+      load_kg: defaultLoad(item, i),
+      reps: defaultReps(item, i),
+      done: false,
+    });
+  }
+  rows.sort((a, b) => a.set_index - b.set_index);
+  return { item, rows };
+}
+
 export function initState(session: Session, newId: () => string): LoggerState {
-  const blocks: Block[] = session.plan
+  const blocks = session.plan
     .slice()
     .sort((a, b) => a.order - b.order)
-    .map((item) => {
-      const logged: Row[] = session.sets
-        .filter((s) => s.exercise_order === item.order && s.exercise_id === item.exercise_id)
-        .sort((a, b) => a.set_index - b.set_index)
-        .map((s) => ({
-          id: s.id,
-          set_index: s.set_index,
-          set_type: (s.set_type ?? 'working') as SetType,
-          load_kg: s.load_kg,
-          reps: s.reps,
-          done: true,
-        }));
-      const usedIdx = new Set(logged.map((r) => r.set_index));
-      const rows = [...logged];
-      for (let i = 0; rows.filter((r) => r.set_type === 'working').length < item.sets; i++) {
-        if (usedIdx.has(i)) continue;
-        rows.push({
-          id: newId(),
-          set_index: i,
-          set_type: 'working',
-          load_kg: defaultLoad(item, i),
-          reps: defaultReps(item, i),
-          done: false,
-        });
-      }
-      rows.sort((a, b) => a.set_index - b.set_index);
-      return { item, rows };
-    });
+    .map((item) => blockFor(item, session.sets, newId));
   return { sessionId: session.id, blocks, restEndsAt: null, restTotalSec: 0 };
 }
 
@@ -88,6 +92,9 @@ export function reducer(state: LoggerState, a: Action): LoggerState {
   switch (a.type) {
     case 'replace':
       return a.state;
+    case 'swapItem':
+      // The server dropped the old lift's sets, so the new block starts fresh.
+      return updateBlock(state, a.b, () => blockFor(a.item, [], a.newId));
     case 'rest':
       return { ...state, restEndsAt: a.endsAt, restTotalSec: a.total ?? state.restTotalSec };
     case 'edit':

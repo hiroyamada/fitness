@@ -239,6 +239,10 @@ class Totals(BaseModel):
     duration_sec: int
 
 
+class PlanItemReplace(BaseModel):
+    exercise_id: str
+
+
 class SessionOut(ORM):
     id: str
     name: str

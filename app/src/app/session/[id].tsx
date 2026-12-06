@@ -1,17 +1,18 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, ErrorCard, PressableScale, Skeleton, Text, ui } from '@/components/ui';
 import { ExerciseCard } from '@/features/logger/ExerciseCard';
+import { ExercisePicker, type PickRequest } from '@/features/logger/ExercisePicker';
 import { NumPad, type NumPadRequest } from '@/features/logger/NumPad';
 import { RestTimer } from '@/features/logger/RestTimer';
 import { progressOf } from '@/features/logger/state';
 import { clearLoggerState, useLogger } from '@/features/logger/useLogger';
 import { confirm } from '@/lib/confirm';
-import { keys, useDiscardSession, useSession, useUnit } from '@/lib/queries';
+import { keys, useDiscardSession, useReplaceItem, useSession, useUnit } from '@/lib/queries';
 import { formatDuration } from '@/lib/units';
 import { drain } from '@/sync/outbox';
 import { color, radius, space } from '@/theme/tokens';
@@ -35,8 +36,11 @@ export default function LoggerScreen() {
   const unit = useUnit();
   const qc = useQueryClient();
   const discard = useDiscardSession();
-  const { state, pending, edit, toggle, addSet, removeRow, setRest } = useLogger(session.data);
+  const { state, pending, edit, toggle, addSet, removeRow, setRest, swapItem } = useLogger(session.data);
+  const { mutateAsync: replaceAsync } = useReplaceItem();
   const [pad, setPad] = useState<NumPadRequest | null>(null);
+  const [picking, setPicking] = useState<PickRequest | null>(null);
+  const [replaceError, setReplaceError] = useState<string | null>(null);
   const [finishing, setFinishing] = useState(false);
   const [finishError, setFinishError] = useState<string | null>(null);
 
@@ -50,6 +54,50 @@ export default function LoggerScreen() {
       if (await confirm('Remove set?', 'This set will be deleted.', 'Remove', true)) removeRow(b, r);
     },
     [removeRow],
+  );
+
+  // Read through a ref so the callback stays stable and the memoised cards don't all re-render.
+  const stateRef = useRef(state);
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
+  const onReplace = useCallback(
+    (b: number) => {
+      const block = stateRef.current?.blocks[b];
+      if (!block) return;
+      const item = block.item;
+      setPicking({
+        item,
+        onPick: async (ex) => {
+          const logged = block.rows.filter((r) => r.done).length;
+          if (
+            logged > 0 &&
+            !(await confirm(
+              `Replace ${item.name}?`,
+              `${logged} logged set${logged > 1 ? 's' : ''} of ${item.name} will be removed.`,
+              'Replace',
+              true,
+            ))
+          ) {
+            return;
+          }
+          setReplaceError(null);
+          // Let queued set writes land first so none arrive for the old lift afterwards.
+          if (!(await drain(id))) {
+            setReplaceError("Couldn't sync with the server, so nothing was replaced. Check your connection and try again.");
+            return;
+          }
+          try {
+            const s = await replaceAsync({ sessionId: id, order: item.order, exerciseId: ex.id });
+            const next = s.plan.find((p) => p.order === item.order);
+            if (next) swapItem(b, next);
+          } catch (e) {
+            setReplaceError(e instanceof Error ? e.message : 'Replace failed.');
+          }
+        },
+      });
+    },
+    [id, replaceAsync, swapItem],
   );
 
   if (session.error) {
@@ -131,6 +179,7 @@ export default function LoggerScreen() {
 
       <ScrollView contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled">
         {finishError ? <ErrorCard error={new Error(finishError)} /> : null}
+        {replaceError ? <ErrorCard error={new Error(replaceError)} /> : null}
         {state.blocks.map((block, b) => {
           const g = block.item.superset_group;
           const inSuperset =
@@ -147,6 +196,7 @@ export default function LoggerScreen() {
               onToggle={toggle}
               onAdd={addSet}
               onRemove={onRemove}
+              onReplace={onReplace}
               openPad={setPad}
             />
           );
@@ -158,6 +208,7 @@ export default function LoggerScreen() {
         <RestTimer endsAt={state.restEndsAt} totalSec={state.restTotalSec} onChange={setRest} />
       </View>
       <NumPad req={pad} onClose={() => setPad(null)} />
+      <ExercisePicker req={picking} onClose={() => setPicking(null)} />
     </SafeAreaView>
   );
 }

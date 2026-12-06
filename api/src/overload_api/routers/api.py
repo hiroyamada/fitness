@@ -28,6 +28,7 @@ from overload_api.schemas import (
     ExerciseOut,
     FinishOut,
     Overview,
+    PlanItemReplace,
     ProfileIn,
     ProfileOut,
     ProgramExerciseOut,
@@ -169,6 +170,17 @@ def get_session(session_id: str, db: DB) -> SessionOut:
         return sessions.get(db, session_id)
     except NotFound as e:
         raise _404(e) from e
+
+
+@router.put("/sessions/{session_id}/plan/{order}", response_model=SessionOut, tags=["sessions"])
+def replace_plan_item(session_id: str, order: int, body: PlanItemReplace, db: DB) -> SessionOut:
+    """Replace one exercise in an unfinished workout. The program itself is unchanged."""
+    try:
+        return sessions.replace_item(db, session_id, order, body.exercise_id)
+    except NotFound as e:
+        raise _404(e) from e
+    except sessions.Conflict as e:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(e)) from e
 
 
 @router.put("/sessions/{session_id}/sets/{set_id}", response_model=SetOut, tags=["sessions"])

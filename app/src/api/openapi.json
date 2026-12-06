@@ -403,6 +403,68 @@
         }
       }
     },
+    "/sessions/{session_id}/plan/{order}": {
+      "put": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Replace Plan Item",
+        "description": "Replace one exercise in an unfinished workout. The program itself is unchanged.",
+        "operationId": "replace_plan_item_sessions__session_id__plan__order__put",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "order",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Order"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanItemReplace"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/sessions/{session_id}/sets/{set_id}": {
       "put": {
         "tags": [
@@ -1925,6 +1987,19 @@
           "is_bodyweight"
         ],
         "title": "PlanItem"
+      },
+      "PlanItemReplace": {
+        "properties": {
+          "exercise_id": {
+            "type": "string",
+            "title": "Exercise Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "exercise_id"
+        ],
+        "title": "PlanItemReplace"
       },
       "PrevSet": {
         "properties": {

@@ -13,6 +13,11 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SEED_DB=0
 [[ "${1:-}" == "--seed-db" ]] && SEED_DB=1
 
+# Fail fast instead of hanging if the tailnet connection stalls (it happens on flaky Wi-Fi).
+SSH_OPTS=(-o ConnectTimeout=15 -o ServerAliveInterval=10 -o ServerAliveCountMax=3)
+ssh() { command ssh "${SSH_OPTS[@]}" "$@"; }
+export RSYNC_RSH="ssh ${SSH_OPTS[*]}"
+
 cd "$ROOT"
 echo "==> Building the web app"
 (cd app && rm -rf dist && npx expo export -p web >/dev/null)
