@@ -1,8 +1,11 @@
-# Overload — an adaptive strength-training app (personal practice project)
+# Overload: design notes
 
-A personal, non-distributed build inspired by the *category* of adaptive lifting apps
-(e.g. PUSH). Own name, own UI, own exercise data. Goal: practice TypeScript + Python
-end-to-end the way an FDE would ship a real product slice.
+A personal, non-distributed build inspired by the *category* of adaptive lifting apps. Own name,
+own UI, own exercise data. The goal was to practice TypeScript and Python end to end, the way a
+real product slice would ship.
+
+Sections 1-10 are the original plan, kept with corrections where the build diverged (marked
+"as built" or "planned"). Section 11 records what was actually built.
 
 ---
 
@@ -18,8 +21,8 @@ Core loop: **onboard → generate a program → log a workout → engine adapts 
 | F4 | Progression engine: next-session load/reps/sets from performance | ✅ |
 | F5 | Readiness check-in (sleep, stress, soreness) scales the day's volume | ✅ |
 | F6 | Progress: weekly sets per muscle, e1RM trend per lift | ✅ |
-| F7 | Custom exercises, reorder, swap exercise | v2 |
-| F8 | LLM features: "generate a one-off 45-min workout", "swap for something knee-friendly", weekly summary | v2 |
+| F7 | Custom exercises, reorder, swap exercise | ✅ |
+| F8 | LLM features: "generate a one-off 45-min workout", "swap for something knee-friendly" | ✅ (weekly summary not built) |
 | F9 | Body measurements + photos | v3 |
 | F10 | Lock-screen Live Activity (rest timer), widgets, Apple Watch | v3 |
 
@@ -33,12 +36,12 @@ Out of scope: payments, social, app-store distribution (run via Expo dev build o
 ┌──────────────────────────┐   sync (HTTPS/JSON)  ┌───────────────────────────┐
 │ app/ (TypeScript)        │  ──────────────────▶ │ api/  (Python, FastAPI)   │
 │ Expo / React Native      │  typed client gen'd  │ routers → services →      │
-│ local SQLite (offline)   │  from OpenAPI        │ repositories (SQLAlchemy) │
+│ persisted outbox (offline)│  from OpenAPI        │ SQLAlchemy models         │
 │ Reanimated, SVG, Haptics │ ◀──────────────────  │ engine/ (pure Python)     │
-└──────────────────────────┘                      │ llm/   (v2)               │
+└──────────────────────────┘                      │ ai/ (Claude, validated)   │
                                                   └─────────────┬─────────────┘
                                                                │
-                                                        Postgres (SQLite locally)
+                                                        SQLite (WAL)
 ```
 
 **Why this split**
@@ -50,8 +53,7 @@ Out of scope: payments, social, app-store distribution (run via Expo dev build o
 - `api/`: Python 3.13, FastAPI, Pydantic v2, SQLAlchemy 2.0 + Alembic, `uv` for deps, pytest, ruff, mypy (strict).
 - `app/`: Expo (latest SDK) + React Native, TypeScript strict, Expo Router, TanStack Query, AsyncStorage for the offline logger state and outbox (see §5), typed client generated from OpenAPI. Planned: Jest + React Native Testing Library, Maestro for e2e flows.
 - UI/feel: Reanimated + Gesture Handler, `expo-haptics`, hand-rolled `react-native-svg` charts, a custom number-pad sheet, and plain `StyleSheet` with design tokens in `theme/tokens.ts`. See §6.1. (Fewer dependencies than first planned: each one was a thin win over ~50 lines of our own code.)
-- Auth: single-user is fine to start (a hard-coded user / API key). Add proper auth only if you want the practice.
-- Local dev: `docker compose` for Postgres, or just SQLite.
+- Auth: single-user, no auth beyond the network (Tailscale). SQLite for local dev and the home server.
 
 ---
 
@@ -135,7 +137,7 @@ GET  /analytics/e1rm/{exercise_id}
 POST /ai/workout                    → v2: LLM one-off workout (validated against schema)
 ```
 
-Layering: `routers/` (HTTP only) → `services/` (orchestration, transactions) → `repositories/` (SQL) and `engine/` (pure). Keep the engine import-free of FastAPI/SQLAlchemy.
+Layering: `routers/` (HTTP only) → `services/` (orchestration, transactions, SQLAlchemy queries) and `engine/` (pure). The engine stays import-free of FastAPI/SQLAlchemy. (As built there is no separate repositories layer; services query the session directly.)
 
 ---
 
@@ -165,39 +167,36 @@ Screens (Expo Router, tab bar: Today · Program · Progress · Profile)
 - Not worth it early: custom illustrations, theming, Android-specific polish.
 
 ### 6.2 Data & offline
-- The phone is the **source of truth during a workout**. Sets go to local SQLite immediately (client-generated UUIDs); a sync queue pushes them to the API with idempotency keys. Gyms have bad signal — this is the right call and a good interview story.
+- The phone is the **source of truth during a workout**. Sets are written to local state immediately (client-generated UUIDs; as built, AsyncStorage rather than SQLite); a persisted outbox pushes them to the API with idempotency keys. Gyms have bad signal — this is the right call and a good interview story.
 - Program/plans are pulled from the API and cached locally; the engine runs server-side on `finish`, and the next session's plan syncs down.
-- TanStack Query for server state; a small Zustand store for active-session UI state (current set, timer).
+- TanStack Query for server state; a reducer (`features/logger/state.ts`) for active-session UI state (as built, no Zustand).
 
-## 7. LLM layer (v2) — good FDE practice
+## 7. LLM layer
 
 Use the LLM only where rules are clumsy, and **always behind a schema**:
 - One-off workout: prompt with profile + recent volume + available equipment + exercise library IDs → structured output → Pydantic-validate → reject/repair if it references unknown exercise IDs.
 - "Swap this exercise because X" → choose from a pre-filtered candidate list (LLM ranks, code decides).
-- Weekly summary in plain language from analytics JSON.
+- (Not built) weekly summary in plain language from analytics JSON.
 
 The engine stays deterministic; the LLM proposes, code disposes. Add a small eval set (`api/evals/`) of profiles → assert constraints (equipment respected, time budget, no unknown IDs).
 
 ---
 
-## 8. Repo layout
+## 8. Repo layout (as built)
 
 ```
-fitness/
-  api/
-    pyproject.toml
-    app/{main.py, routers/, services/, repositories/, models/, schemas/}
-    engine/{progression.py, volume.py, readiness.py, generator.py, e1rm.py}
-    llm/            (v2)
-    seed/exercises.json
-    tests/{engine/, api/}
-    alembic/
-  app/
-    package.json, app.json
-    app/(tabs)/{today,program,progress,profile}.tsx, app/session/[id].tsx, app/onboarding/
-    src/{components/ui/, theme/tokens.ts, features/logger/, sync/ (AsyncStorage outbox), api/ (generated)}
-  docker-compose.yml
-  Makefile          # make dev, make test, make gen-client
+api/
+  pyproject.toml, alembic/, evals/
+  src/overload_api/{main.py, serve.py, mcp_server.py, db.py, models.py, schemas.py,
+                    routers/, services/, engine/, ai/, importers/, seed/exercises.json}
+  tests/{engine/, ...}
+app/
+  package.json, app.json
+  src/app/            Expo Router screens: (tabs)/, onboarding, session/, summary/, ...
+  src/{components/, theme/tokens.ts, features/logger/, sync/outbox.ts, api/ (generated)}
+deploy/               deploy.sh, overload.service, mcp.sh
+docs/DESIGN.md
+Makefile
 ```
 
 ---
@@ -221,7 +220,7 @@ M1 first is deliberate: the engine is the riskiest, most interview-relevant logi
 ## 10. Interview talking points this project gives you
 - Contract-first across languages (OpenAPI → TS types).
 - Pure domain core vs. I/O shell; why the engine is easy to test.
-- Offline-first mobile: local source of truth, sync queue, idempotent writes.
+- Offline-first mobile: local source of truth, persisted outbox, idempotent writes.
 - Explainability as a product feature (`reason` on every change).
 - LLM integration done safely: constrained choices, schema validation, evals.
 - Tradeoffs you chose not to make (Expo over Swift, single-user auth, rule-based v1, engine server-side not on-device).
