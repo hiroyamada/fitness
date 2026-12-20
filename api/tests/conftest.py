@@ -4,8 +4,9 @@ from collections.abc import Iterator
 from pathlib import Path
 
 # Point the app at a throwaway DB *before* anything imports overload_api.db.
+# OVERLOAD_TEST_DB_URL runs the suite against another database, e.g. a Postgres test schema.
 _tmp = Path(tempfile.mkdtemp()) / "test.db"
-os.environ["OVERLOAD_DB_URL"] = f"sqlite:///{_tmp}"
+os.environ["OVERLOAD_DB_URL"] = os.environ.get("OVERLOAD_TEST_DB_URL") or f"sqlite:///{_tmp}"
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402

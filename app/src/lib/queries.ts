@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import {
   api,
+  saveToken,
   unwrap,
   type CustomItem,
   type ProfileIn,
@@ -25,7 +26,22 @@ export const keys = {
   exerciseHistory: (id: string) => ['exercise-history', id] as const,
   exercises: (pattern?: string) => ['exercises', pattern ?? 'all'] as const,
   aiStatus: ['ai-status'] as const,
+  auth: ['auth'] as const,
 };
+
+export const useAuthStatus = () =>
+  useQuery({ queryKey: keys.auth, queryFn: () => unwrap(api.GET('/auth/status')), retry: 0, staleTime: 60_000 });
+
+export function useLogin() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (password: string) => unwrap(api.POST('/auth/login', { body: { password } })),
+    onSuccess: async ({ token }) => {
+      await saveToken(token);
+      await qc.invalidateQueries();
+    },
+  });
+}
 
 export const useProfile = () =>
   useQuery({ queryKey: keys.profile, queryFn: () => unwrap(api.GET('/profile')) });

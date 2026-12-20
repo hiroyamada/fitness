@@ -16,7 +16,7 @@ It is a personal single-user project, built to ship a complete product slice end
 - **AI features (optional).** "Plan a workout" turns a free-text request into a validated session; "Suggest swaps" ranks alternatives against your reason.
 - **Written plans and MCP.** Import a plan from CSV, or let Claude edit it through an MCP server.
 - **History import.** Imports a JSON export from the PUSH app (idempotent; lbs converted to kg).
-- **Web build and home-server deploy.** The same app runs in a browser, served by the API behind Tailscale.
+- **Web build and Vercel deploy.** The same app runs in a browser; the web build and the API deploy together to Vercel, with Postgres on Supabase and a single-user password login.
 
 ## Architecture
 
@@ -56,9 +56,9 @@ flowchart LR
 - **Explainable engine.** Every change carries a `reason` shown in the UI, which also makes tests readable.
 - **The LLM proposes, code disposes.** Constrained candidates in, schema and rule validation out, deterministic engine untouched.
 - **Offline-first with idempotent writes** instead of optimistic online-only calls, because gym signal is bad.
-- **SQLite and no auth.** Single user on a private tailnet; Tailscale is the only way in. Postgres and real auth would be the next step for multi-user.
+- **SQLite locally, Postgres in production, one password.** SQLite keeps development and tests dependency-free; production runs the same models on Supabase Postgres (the suite passes on both). Auth is a single password and a signed, httpOnly session cookie, which is all one user needs; real accounts would be the next step for multi-user.
 - **Fewer dependencies.** Charts, number pad and tokens are hand-rolled instead of pulled in.
-- **MCP over SSH** for the deployed instance, which avoids building auth for a remote MCP endpoint.
+- **Local MCP against the production database** instead of a remote MCP endpoint, which would need its own auth.
 
 More detail in [docs/DESIGN.md](docs/DESIGN.md).
 
@@ -80,7 +80,7 @@ The app finds the API on localhost by default; set `EXPO_PUBLIC_API_URL` (see `a
 
 ### Tests and checks
 
-    make test             # pytest (90 tests)
+    make test             # pytest (93 tests)
     make lint             # ruff + expo lint
     make typecheck        # mypy + tsc
     make check            # all of the above
@@ -104,16 +104,24 @@ The plan CSV has the header `Day, Exercise, Sets, Reps, Start (kg), Rest, Notes`
 
     claude mcp add overload -- uv --directory "$PWD/api" run overload-mcp
 
-Then ask things like "swap Thursday's incline bench for dumbbells". For Claude Desktop, add the same command to its `claude_desktop_config.json` under `mcpServers`.
+Then ask things like "swap Thursday's incline bench for dumbbells". For Claude Desktop, add the same command to its `claude_desktop_config.json` under `mcpServers`. To edit the deployed plan, pass the production database with `-e OVERLOAD_DB_URL=...` (see Deployment).
 
 ## Deployment
 
-The API and the web build run on a home Linux server, reachable only over Tailscale.
+Production is one Vercel project (`vercel.json`, using Vercel Services, in beta) with two services: the Expo web export from `app/` and the FastAPI app from `api/` as a Python function, routed under `/api`. Data lives in Supabase Postgres in a private `overload` schema, reached through the transaction pooler by a dedicated role. Functions run in Tokyo (`hnd1`) next to the database.
 
-    cp deploy/deploy.env.example deploy/deploy.env    # set OVERLOAD_HOST=user@your-server
-    make deploy                                       # first time: deploy/deploy.sh --seed-db
+Pushing to `main` deploys. Environment variables on the Vercel project:
 
-`deploy/deploy.sh` builds the web app, rsyncs the code, installs pinned dependencies (from `uv export`) into a plain venv, backs up SQLite, runs migrations and restarts the systemd unit in `deploy/overload.service`. Uvicorn binds to 127.0.0.1 and `tailscale serve --bg http://127.0.0.1:8000` adds HTTPS. `overload_api.serve` mounts the API at `/api` and the web build at `/`. Put `ANTHROPIC_API_KEY` in `~/overload/overload.env` on the server to enable the AI features. To use the deployed MCP server, register `ssh -T user@your-server overload/app/mcp.sh` as the command.
+| Variable | Purpose |
+| --- | --- |
+| `OVERLOAD_DB_URL` | `postgresql+psycopg://<role>.<project-ref>:<password>@<pooler-host>:6543/postgres?sslmode=require` |
+| `OVERLOAD_PASSWORD` | the login password; without it the deployed API refuses every request |
+| `OVERLOAD_SECRET` | signs session tokens; change it to sign every device out |
+| `ANTHROPIC_API_KEY` | optional, enables the AI features |
+
+Migrations run from your machine: `OVERLOAD_DB_URL=... uv run alembic upgrade head` (in `api/`). `uv run overload-copy-db <source-url> <target-url>` copies all rows between databases, e.g. a SQLite file into a fresh, migrated Postgres. To run the test suite on Postgres, set `OVERLOAD_TEST_DB_URL` to a throwaway schema.
+
+`deploy/` still holds the earlier self-hosted setup (systemd unit, rsync deploy, Tailscale Serve), which runs `overload_api.serve` on any Linux box.
 
 ## Project layout
 
@@ -124,15 +132,16 @@ The API and the web build run on a home Linux server, reachable only over Tailsc
       tests/              pytest + hypothesis
     app/
       src/app/            Expo Router screens
-      src/features/       logger, profile
+      src/features/       logger, profile, auth
       src/sync/           offline outbox
       src/api/            generated OpenAPI client
-    deploy/               deploy script, systemd unit, MCP entry point
+    deploy/               self-hosted alternative: deploy script, systemd unit
+    vercel.json           production deploy (web + API services)
     docs/DESIGN.md        design notes and as-built log
 
 ## Status and limitations
 
-Working end to end for one user. Not built: authentication, multi-user, remote (HTTP) MCP, the weekly AI summary, body measurements, Live Activities, and app-level tests (the app is covered by typecheck and lint only; the API has 90 tests). Distribution is via a local dev build or the web app, not the App Store.
+Working end to end for one user. Not built: multi-user accounts, remote (HTTP) MCP, the weekly AI summary, body measurements, Live Activities, and app-level tests (the app is covered by typecheck and lint only; the API has 93 tests). Distribution is via a local dev build or the web app, not the App Store.
 
 ## License
 

@@ -9,6 +9,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
+from overload_api import auth
 from overload_api.db import SessionLocal
 from overload_api.engine import Decision, ExerciseTarget, LoggedSet, SetType, progress
 from overload_api.routers.api import router
@@ -23,7 +24,9 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="Overload API", version="0.2.0", lifespan=lifespan)
+app.include_router(auth.router)
 app.include_router(router)
+app.middleware("http")(auth.middleware)
 
 # Dev only: lets the Expo web preview (a different origin) call the API.
 # Native apps don't send Origin headers, so this doesn't affect them.

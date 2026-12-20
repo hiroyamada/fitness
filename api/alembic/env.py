@@ -64,6 +64,10 @@ def run_migrations_online() -> None:
         config.get_section(config.config_ini_section, {}),
         prefix="sqlalchemy.",
         poolclass=pool.NullPool,
+        # Supabase's transaction pooler can't reuse server-side prepared statements.
+        connect_args=(
+            {"prepare_threshold": None} if database_url().startswith("postgresql") else {}
+        ),
     )
 
     with connectable.connect() as connection:

@@ -1,0 +1,18 @@
+# Never upload personal data, secrets or local tooling, even from a CLI deploy.
+**/data/
+*.db
+*.db-*
+.env
+.env.*
+!.env.example
+PUSH_*
+**/.venv/
+**/.hypothesis/
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+**/node_modules/
+api/tests/
+app/dist/
+deploy/
+docs/

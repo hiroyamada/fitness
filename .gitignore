@@ -17,3 +17,4 @@ deploy/.requirements.txt
 
 # deploy
 deploy/deploy.env
+.vercel

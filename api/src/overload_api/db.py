@@ -55,6 +55,12 @@ def make_engine(url: str | None = None) -> Engine:
     kwargs: dict[str, Any] = {}
     if url.startswith("sqlite"):
         kwargs["connect_args"] = {"check_same_thread": False}
+    elif url.startswith("postgresql"):
+        # Supabase's transaction pooler (port 6543) hands each transaction to whichever server
+        # connection is free, so server-side prepared statements can't be reused. Keep the
+        # client pool small: serverless instances are many and short-lived.
+        kwargs["connect_args"] = {"prepare_threshold": None}
+        kwargs.update(pool_size=2, max_overflow=3, pool_pre_ping=True, pool_recycle=300)
     engine = create_engine(url, **kwargs)
     if url.startswith("sqlite"):
 

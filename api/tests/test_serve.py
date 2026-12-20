@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Any
 
 from fastapi.testclient import TestClient
 
@@ -35,3 +36,12 @@ def test_without_a_web_build_only_the_api_is_served(tmp_path: Path) -> None:
     with TestClient(create_app(tmp_path / "missing")) as c:
         assert c.get("/api/health").status_code == 200
         assert c.get("/program").status_code == 404
+
+
+def test_login_applies_under_the_api_prefix(tmp_path: Path, monkeypatch: Any) -> None:
+    monkeypatch.setenv("OVERLOAD_PASSWORD", "pw")
+    with TestClient(create_app(_web(tmp_path))) as c:
+        assert c.get("/program").status_code == 200  # the web shell itself is public
+        assert c.get("/api/profile").status_code == 401
+        assert c.post("/api/auth/login", json={"password": "pw"}).status_code == 200
+        assert c.get("/api/profile").status_code == 200

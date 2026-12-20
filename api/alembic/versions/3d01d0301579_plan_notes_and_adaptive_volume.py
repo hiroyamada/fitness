@@ -29,7 +29,7 @@ def upgrade() -> None:
         batch_op.add_column(sa.Column("name", sa.String(), nullable=True))
         batch_op.add_column(sa.Column("notes", sa.Text(), nullable=True))
         batch_op.add_column(
-            sa.Column("adaptive_volume", sa.Boolean(), server_default=sa.text("1"), nullable=False)
+            sa.Column("adaptive_volume", sa.Boolean(), server_default=sa.true(), nullable=False)
         )
 
     # ### end Alembic commands ###

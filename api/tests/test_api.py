@@ -256,3 +256,38 @@ def test_replace_item_in_session_only(client: TestClient) -> None:
     assert (
         client.put(f"/sessions/{uuid.uuid4()}/plan/0", json={"exercise_id": "x"}).status_code == 404
     )
+
+
+def test_login_required_when_password_set(client: TestClient, monkeypatch: Any) -> None:
+    assert client.get("/profile").status_code == 200  # open without a password
+    monkeypatch.setenv("OVERLOAD_PASSWORD", "correct horse")
+    assert client.get("/health").status_code == 200
+    assert client.get("/profile").status_code == 401
+    assert client.get("/auth/status").json() == {
+        "required": True,
+        "signed_in": False,
+        "configured": True,
+    }
+    assert client.post("/auth/login", json={"password": "nope"}).status_code == 401
+
+    r = client.post("/auth/login", json={"password": "correct horse"})
+    assert r.status_code == 200
+    token = r.json()["token"]
+    assert client.get("/profile").status_code == 200  # cookie
+    assert client.get("/auth/status").json()["signed_in"] is True
+
+    client.post("/auth/logout")
+    client.cookies.clear()
+    assert client.get("/profile").status_code == 401
+    bearer = {"Authorization": f"Bearer {token}"}
+    assert client.get("/profile", headers=bearer).status_code == 200
+    assert client.get("/profile", headers={"Authorization": "Bearer 1.forged"}).status_code == 401
+
+    monkeypatch.setenv("OVERLOAD_SECRET", "rotated")  # signs every device out
+    assert client.get("/profile", headers=bearer).status_code == 401
+
+
+def test_vercel_without_password_fails_closed(client: TestClient, monkeypatch: Any) -> None:
+    monkeypatch.setenv("VERCEL", "1")
+    assert client.get("/profile").status_code == 401
+    assert client.post("/auth/login", json={"password": ""}).status_code == 503

@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 import createClient from 'openapi-fetch';
 import { Platform } from 'react-native';
@@ -22,6 +23,46 @@ function apiBaseUrl(): string {
 }
 
 export const api = createClient<paths>({ baseUrl: apiBaseUrl() });
+
+/*
+ * Sign-in. The web app is served from the API's own origin, so it relies on the httpOnly cookie
+ * the login sets. Native apps can't share that cookie, so they keep the token and send it.
+ */
+const TOKEN_KEY = 'overload.token.v1';
+let token: string | null = null;
+const tokenLoaded: Promise<void> =
+  Platform.OS === 'web'
+    ? Promise.resolve()
+    : AsyncStorage.getItem(TOKEN_KEY).then(
+        (t) => void (token = t),
+        () => undefined,
+      );
+
+export async function saveToken(t: string | null) {
+  if (Platform.OS === 'web') return;
+  token = t;
+  if (t) await AsyncStorage.setItem(TOKEN_KEY, t);
+  else await AsyncStorage.removeItem(TOKEN_KEY);
+}
+
+const unauthorizedListeners = new Set<() => void>();
+/** Called whenever the API says the user isn't signed in, so the app can show the login. */
+export function onUnauthorized(fn: () => void): () => void {
+  unauthorizedListeners.add(fn);
+  return () => void unauthorizedListeners.delete(fn);
+}
+
+api.use({
+  async onRequest({ request }) {
+    await tokenLoaded;
+    if (token) request.headers.set('Authorization', `Bearer ${token}`);
+    return request;
+  },
+  onResponse({ response, schemaPath }) {
+    if (response.status === 401 && !schemaPath.startsWith('/auth/')) unauthorizedListeners.forEach((fn) => fn());
+    return response;
+  },
+});
 
 type S = components['schemas'];
 export type Profile = S['ProfileOut'];
