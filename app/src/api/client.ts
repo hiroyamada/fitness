@@ -78,7 +78,6 @@ export type SetIn = S['SetIn'];
 export type SetOut = S['SetOut'];
 export type FinishOut = S['FinishOut'];
 export type Change = S['Change'];
-export type Readiness = S['Readiness'];
 export type Exercise = S['ExerciseOut'];
 export type Overview = S['Overview'];
 export type VolumePoint = S['VolumePoint'];

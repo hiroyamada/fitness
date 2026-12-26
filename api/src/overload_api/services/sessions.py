@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import uuid
 from collections import defaultdict
+from datetime import datetime
 from typing import Any
 
 from sqlalchemy import func, select
@@ -13,8 +14,6 @@ from overload_api.db import now
 from overload_api.engine import Decision, ExerciseTarget, SetType, progress
 from overload_api.engine import LoggedSet as EngineSet
 from overload_api.engine.e1rm import e1rm
-from overload_api.engine.readiness import Readiness as EngineReadiness
-from overload_api.engine.readiness import adjust, adjusted_sets
 from overload_api.engine.volume import MuscleWeek, Trend, next_week
 from overload_api.models import (
     Exercise,
@@ -32,13 +31,12 @@ from overload_api.schemas import (
     LoadState,
     PlanItem,
     PrevSet,
-    Readiness,
     SessionListItem,
     SessionOut,
     SetIn,
     Totals,
 )
-from overload_api.services.program import NotFound, done_day_ids, is_deload_week
+from overload_api.services.program import NotFound, is_deload_week, program_week_day_ids
 
 DELOAD_SET_FACTOR = 0.5
 DELOAD_EXTRA_RIR = 2
@@ -104,9 +102,7 @@ def previous_sets(
     return [PrevSet(load_kg=r.load_kg, reps=r.reps) for r in rows]
 
 
-def start(
-    db: Session, program: Program, day_id: int, readiness: Readiness | None, session_id: str | None
-) -> SessionOut:
+def start(db: Session, program: Program, day_id: int, session_id: str | None) -> SessionOut:
     if session_id:
         existing = db.get(WorkoutSession, session_id)
         if existing is not None:
@@ -120,18 +116,11 @@ def start(
         raise NotFound(f"program day {day_id}")
 
     deload = is_deload_week(program)
-    adj = (
-        adjust(EngineReadiness(readiness.sleep, readiness.stress, readiness.soreness))
-        if readiness
-        else None
-    )
     plan: list[PlanItem] = []
     for pe in day.exercises:
         sets, rir = pe.sets, pe.target_rir
         if deload:
             sets, rir = max(1, round(sets * DELOAD_SET_FACTOR)), rir + DELOAD_EXTRA_RIR
-        elif adj is not None:
-            sets, rir = adjusted_sets(sets, adj), rir + adj.extra_rir
         ex = pe.exercise
         plan.append(
             PlanItem(
@@ -161,7 +150,6 @@ def start(
         mesocycle=program.mesocycle,
         week=program.current_week,
         source="app",
-        readiness=readiness.model_dump() if readiness else None,
         plan=[p.model_dump() for p in plan],
         changes=[],
     )
@@ -445,8 +433,6 @@ def _roll_week(db: Session, program: Program) -> list[str]:
     ).all()
     exercises = {pe.id: pe for d in program.days for pe in d.exercises}
     trend: dict[str, Trend] = {}
-    soreness_vals = [s.readiness["soreness"] for s in week_sessions if s.readiness]
-    soreness = round(sum(soreness_vals) / len(soreness_vals)) if soreness_vals else 2
     for s in week_sessions:
         for c in s.changes:
             changed = exercises.get(c["program_exercise_id"])
@@ -475,7 +461,6 @@ def _roll_week(db: Session, program: Program) -> list[str]:
                 MuscleWeek(
                     sets=total,
                     trend=trend.get(muscle, Trend.HELD),
-                    soreness=soreness,
                     drops_in_a_row=int(ms.get("drops_in_a_row", 0)),
                 )
             )
@@ -541,7 +526,7 @@ def finish(db: Session, session_id: str) -> FinishOut:
                 changes.append(_progress_one(item, pe, working, deload))
             s.changes = [c.model_dump() for c in changes]
             db.flush()
-            if len(done_day_ids(db, program)) >= len(program.days):
+            if len(program_week_day_ids(db, program)) >= len(program.days):
                 week_completed = True
                 week_notes = _roll_week(db, program)
         db.commit()
@@ -566,8 +551,14 @@ def finish(db: Session, session_id: str) -> FinishOut:
     )
 
 
-def list_sessions(db: Session, limit: int, offset: int) -> list[SessionListItem]:
-    rows = db.execute(
+def list_sessions(
+    db: Session,
+    limit: int,
+    offset: int,
+    since: datetime | None = None,
+    until: datetime | None = None,
+) -> list[SessionListItem]:
+    q = (
         select(
             WorkoutSession,
             func.count(LoggedSet.id),
@@ -583,7 +574,12 @@ def list_sessions(db: Session, limit: int, offset: int) -> list[SessionListItem]
         .order_by(WorkoutSession.started_at.desc())
         .limit(limit)
         .offset(offset)
-    ).all()
+    )
+    if since is not None:
+        q = q.where(WorkoutSession.started_at >= since)
+    if until is not None:
+        q = q.where(WorkoutSession.started_at < until)
+    rows = db.execute(q).all()
     return [
         SessionListItem(
             id=s.id,

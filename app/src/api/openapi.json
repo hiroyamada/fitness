@@ -332,6 +332,44 @@
               "default": 0,
               "title": "Offset"
             }
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Started at or after",
+              "title": "Since"
+            },
+            "description": "Started at or after"
+          },
+          {
+            "name": "until",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Started before",
+              "title": "Until"
+            },
+            "description": "Started before"
           }
         ],
         "responses": {
@@ -2683,35 +2721,6 @@
         ],
         "title": "ProposalItem"
       },
-      "Readiness": {
-        "properties": {
-          "sleep": {
-            "type": "integer",
-            "maximum": 5.0,
-            "minimum": 1.0,
-            "title": "Sleep"
-          },
-          "stress": {
-            "type": "integer",
-            "maximum": 5.0,
-            "minimum": 1.0,
-            "title": "Stress"
-          },
-          "soreness": {
-            "type": "integer",
-            "maximum": 5.0,
-            "minimum": 1.0,
-            "title": "Soreness"
-          }
-        },
-        "type": "object",
-        "required": [
-          "sleep",
-          "stress",
-          "soreness"
-        ],
-        "title": "Readiness"
-      },
       "SessionListItem": {
         "properties": {
           "id": {
@@ -2833,16 +2842,6 @@
             "type": "string",
             "title": "Source"
           },
-          "readiness": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Readiness"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
           "plan": {
             "items": {
               "$ref": "#/components/schemas/PlanItem"
@@ -2875,7 +2874,6 @@
           "started_at",
           "finished_at",
           "source",
-          "readiness",
           "plan",
           "sets",
           "changes"
@@ -2899,16 +2897,6 @@
           "program_day_id": {
             "type": "integer",
             "title": "Program Day Id"
-          },
-          "readiness": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Readiness"
-              },
-              {
-                "type": "null"
-              }
-            ]
           }
         },
         "type": "object",

@@ -2,7 +2,6 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import type { Readiness } from '@/api/client';
 import {
   Badge,
   Button,
@@ -12,7 +11,6 @@ import {
   FadeInView,
   PressableScale,
   Screen,
-  SectionHeader,
   Skeleton,
   Text,
   ui,
@@ -20,13 +18,7 @@ import {
 import { formatLoad, repRange } from '@/lib/units';
 import { useProfile, useProgram, useStartSession, useToday, useUnit } from '@/lib/queries';
 import { uuid } from '@/lib/uuid';
-import { color, radius, space } from '@/theme/tokens';
-
-const READINESS: { key: keyof Readiness; label: string; low: string; high: string }[] = [
-  { key: 'sleep', label: 'Sleep', low: 'Awful', high: 'Great' },
-  { key: 'stress', label: 'Stress', low: 'Calm', high: 'Frazzled' },
-  { key: 'soreness', label: 'Soreness', low: 'Fresh', high: 'Wrecked' },
-];
+import { color, space } from '@/theme/tokens';
 
 /** Entry point for a one-off, AI-planned session. */
 function PlanSomethingElse() {
@@ -53,7 +45,6 @@ export default function TodayScreen() {
   const unit = useUnit();
   const program = useProgram();
   const start = useStartSession();
-  const [readiness, setReadiness] = useState<Partial<Readiness>>({});
   const [pickedDayId, setPickedDayId] = useState<number | null>(null);
 
   if (profile.isLoading || today.isLoading) {
@@ -114,9 +105,9 @@ export default function TodayScreen() {
     ) : null;
   if (!day) {
     return (
-      <Screen title="Week done" subtitle={`Week ${t.week ?? '—'}`}>
+      <Screen title="Week done" subtitle={t.program_name ?? 'Your plan'}>
         <Card>
-          <Text>All workouts for this week are complete. Rest up, or pick a day to repeat.</Text>
+          <Text>Every workout this week is done. Rest up, or pick a day to repeat. The checks reset on Monday.</Text>
         </Card>
         {dayPicker}
         <PlanSomethingElse />
@@ -124,12 +115,10 @@ export default function TodayScreen() {
     );
   }
 
-  const complete = READINESS.every((r) => readiness[r.key] != null);
   async function onStart() {
     const s = await start.mutateAsync({
       id: uuid(),
       program_day_id: day!.id,
-      readiness: complete ? (readiness as Readiness) : null,
     });
     router.push(`/session/${s.id}`);
   }
@@ -137,18 +126,18 @@ export default function TodayScreen() {
   return (
     <Screen
       title={day.name}
-      subtitle={`Week ${t.week} · ${t.adaptive_volume ? `Mesocycle ${t.mesocycle}` : (t.program_name ?? 'Your plan')}`}
+      subtitle={t.adaptive_volume ? `Mesocycle ${t.mesocycle} · week ${t.week}` : (t.program_name ?? 'Your plan')}
       right={t.is_deload_week ? <Badge label="DELOAD" tone="warning" /> : null}
       footer={
         <View style={{ gap: space.sm }}>
           {start.error ? <Text style={{ color: color.danger }}>{start.error.message}</Text> : null}
-          <Button label={complete ? 'Start workout' : 'Start without check-in'} onPress={onStart} loading={start.isPending} />
+          <Button label="Start workout" onPress={onStart} loading={start.isPending} />
         </View>
       }>
       {dayPicker}
       {days.find((d) => d.id === day.id)?.done_this_week ? (
         <Text variant="caption" tone="faint">
-          Already done this week. Repeating it still updates your weights; the week moves on once every day is done.
+          Already done this week. Repeating it still updates your weights. The checks reset on Monday.
         </Text>
       ) : null}
 
@@ -188,43 +177,7 @@ export default function TodayScreen() {
         </Card>
       </FadeInView>
 
-      <SectionHeader title="Check-in" right={<Text variant="caption" tone="faint">optional</Text>} />
       <FadeInView delay={80}>
-        <Card style={{ gap: space.lg }}>
-          {READINESS.map((r) => (
-            <View key={r.key} style={{ gap: space.sm }}>
-              <View style={ui.between}>
-                <Text variant="label">{r.label}</Text>
-                <Text variant="caption" tone="faint">
-                  {r.low} → {r.high}
-                </Text>
-              </View>
-              <View style={styles.pills}>
-                {[1, 2, 3, 4, 5].map((n) => {
-                  const on = readiness[r.key] === n;
-                  return (
-                    <PressableScale
-                      key={n}
-                      haptic="light"
-                      onPress={() => setReadiness((cur) => ({ ...cur, [r.key]: n }))}
-                      style={[styles.pill, on && styles.pillOn]}
-                      accessibilityLabel={`${r.label} ${n}`}>
-                      <Text variant="label" style={{ color: on ? color.accentText : color.textMuted }}>
-                        {n}
-                      </Text>
-                    </PressableScale>
-                  );
-                })}
-              </View>
-            </View>
-          ))}
-          <Text variant="caption" tone="faint">
-            Low readiness trims sets and adds a rep in reserve. It never adds work.
-          </Text>
-        </Card>
-      </FadeInView>
-
-      <FadeInView delay={160}>
         <PlanSomethingElse />
       </FadeInView>
     </Screen>
@@ -232,15 +185,5 @@ export default function TodayScreen() {
 }
 
 const styles = StyleSheet.create({
-  pills: { flexDirection: 'row', gap: space.sm },
   days: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  pill: {
-    flex: 1,
-    height: 40,
-    borderRadius: radius.md,
-    backgroundColor: color.surfaceRaised,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pillOn: { backgroundColor: color.accent },
 });

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from datetime import datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
@@ -143,7 +144,7 @@ def start_session(body: SessionStart, db: DB) -> SessionOut:
     if p is None:
         raise HTTPException(status.HTTP_409_CONFLICT, "No program yet — complete onboarding first")
     try:
-        return sessions.start(db, p, body.program_day_id, body.readiness, body.id)
+        return sessions.start(db, p, body.program_day_id, body.id)
     except NotFound as e:
         raise _404(e) from e
 
@@ -159,9 +160,13 @@ def start_custom_session(body: CustomSessionStart, db: DB) -> SessionOut:
 
 @router.get("/sessions", response_model=list[SessionListItem], tags=["sessions"])
 def list_sessions(
-    db: DB, limit: Annotated[int, Query(ge=1, le=200)] = 30, offset: int = 0
+    db: DB,
+    limit: Annotated[int, Query(ge=1, le=200)] = 30,
+    offset: int = 0,
+    since: Annotated[datetime | None, Query(description="Started at or after")] = None,
+    until: Annotated[datetime | None, Query(description="Started before")] = None,
 ) -> list[SessionListItem]:
-    return sessions.list_sessions(db, limit, offset)
+    return sessions.list_sessions(db, limit, offset, since, until)
 
 
 @router.get("/sessions/{session_id}", response_model=SessionOut, tags=["sessions"])

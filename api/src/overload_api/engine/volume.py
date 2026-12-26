@@ -20,7 +20,6 @@ class Trend(StrEnum):
 class MuscleWeek:
     sets: int
     trend: Trend  # e.g. from best e1RM vs last week on that muscle's lifts
-    soreness: int  # 1..5, average for the week
     drops_in_a_row: int = 0
 
 
@@ -44,10 +43,7 @@ def next_week(week: MuscleWeek, *, is_deload_week: bool = False) -> VolumeDecisi
             return VolumeDecision(sets, True, 0, "Performance dropped two weeks running → deload.")
         return VolumeDecision(week.sets, False, drops, "Performance dipped → holding volume.")
 
-    if week.soreness >= 4:
-        return VolumeDecision(week.sets, False, 0, "Still sore → holding volume.")
-
-    bump = 2 if week.trend is Trend.IMPROVED and week.soreness <= 2 else 1
+    bump = 2 if week.trend is Trend.IMPROVED else 1
     sets = min(MAX_WEEKLY_SETS, week.sets + bump)
     reason = (
         f"Recovering well → +{sets - week.sets} set(s)."

@@ -100,7 +100,7 @@ export default function Summary() {
       {f.week_completed ? (
         <Card style={{ borderColor: color.success }}>
           <Text variant="label" style={{ color: color.success }}>
-            WEEK COMPLETE → WEEK {f.program_week}
+            WEEK COMPLETE
           </Text>
           {(f.week_notes ?? []).map((n) => (
             <Text key={n} tone="muted">

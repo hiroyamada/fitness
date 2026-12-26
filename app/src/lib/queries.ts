@@ -7,7 +7,6 @@ import {
   type CustomItem,
   type ProfileIn,
   type ProgramExercise,
-  type Readiness,
   type Session,
 } from '@/api/client';
 import type { Unit } from '@/lib/units';
@@ -66,6 +65,24 @@ export const useSessions = () =>
   useQuery({
     queryKey: keys.sessions,
     queryFn: () => unwrap(api.GET('/sessions', { params: { query: { limit: 50 } } })),
+  });
+
+/** Finished workouts that started in one calendar month (local time). */
+export const useMonthSessions = (year: number, month: number) =>
+  useQuery({
+    queryKey: [...keys.sessions, 'month', year, month] as const,
+    queryFn: () =>
+      unwrap(
+        api.GET('/sessions', {
+          params: {
+            query: {
+              limit: 200,
+              since: new Date(year, month, 1).toISOString(),
+              until: new Date(year, month + 1, 1).toISOString(),
+            },
+          },
+        }),
+      ),
   });
 
 export const useOverview = () =>
@@ -134,7 +151,7 @@ export function useSaveProfile() {
 export function useStartSession() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (body: { id: string; program_day_id: number; readiness?: Readiness | null }) =>
+    mutationFn: (body: { id: string; program_day_id: number }) =>
       unwrap(api.POST('/sessions', { body })),
     onSuccess: (s: Session) => {
       qc.setQueryData(keys.session(s.id), s);

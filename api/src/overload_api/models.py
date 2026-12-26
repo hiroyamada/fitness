@@ -119,8 +119,7 @@ class WorkoutSession(Base):
     finished_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
     source: Mapped[str] = mapped_column(String, default="app")  # app|push
     external_id: Mapped[str | None] = mapped_column(String, nullable=True, unique=True)
-    readiness: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
-    # Snapshot of what was planned when the session started (readiness-adjusted).
+    # Snapshot of what was planned when the session started.
     plan: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
     # Engine output computed on finish, kept so the summary can be re-shown.
     changes: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)

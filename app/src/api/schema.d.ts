@@ -1014,15 +1014,6 @@ export interface components {
              */
             familiar: boolean;
         };
-        /** Readiness */
-        Readiness: {
-            /** Sleep */
-            sleep: number;
-            /** Stress */
-            stress: number;
-            /** Soreness */
-            soreness: number;
-        };
         /** SessionListItem */
         SessionListItem: {
             /** Id */
@@ -1066,7 +1057,6 @@ export interface components {
             finished_at: string | null;
             /** Source */
             source: string;
-            readiness: components["schemas"]["Readiness"] | null;
             /** Plan */
             plan: components["schemas"]["PlanItem"][];
             /** Sets */
@@ -1083,7 +1073,6 @@ export interface components {
             id?: string | null;
             /** Program Day Id */
             program_day_id: number;
-            readiness?: components["schemas"]["Readiness"] | null;
         };
         /** SetIn */
         SetIn: {
@@ -1471,6 +1460,10 @@ export interface operations {
             query?: {
                 limit?: number;
                 offset?: number;
+                /** @description Started at or after */
+                since?: string | null;
+                /** @description Started before */
+                until?: string | null;
             };
             header?: never;
             path?: never;

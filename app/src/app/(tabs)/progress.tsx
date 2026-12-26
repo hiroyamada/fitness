@@ -4,6 +4,7 @@ import { View } from 'react-native';
 
 import { BarRow, Sparkline } from '@/components/charts';
 import { Card, ErrorCard, FadeInView, PressableScale, Screen, SectionHeader, Skeleton, Stat, Text, ui } from '@/components/ui';
+import { MonthCalendar } from '@/features/progress/MonthCalendar';
 import { useOverview, useSessions, useUnit, useVolume } from '@/lib/queries';
 import { formatLoad, formatVolume, muscleLabel, relativeDay } from '@/lib/units';
 import { color, space } from '@/theme/tokens';
@@ -59,6 +60,11 @@ export default function ProgressScreen() {
             <Stat label="Week streak" value={String(o.streak_weeks)} />
           </View>
         </Card>
+      </FadeInView>
+
+      <SectionHeader title="Calendar" />
+      <FadeInView delay={30}>
+        <MonthCalendar />
       </FadeInView>
 
       <SectionHeader title="Weekly sets per muscle" right={<Text variant="caption" tone="faint">bar = this week · line = 4-wk avg</Text>} />

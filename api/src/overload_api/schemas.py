@@ -156,16 +156,9 @@ class TodayOut(BaseModel):
 # --- sessions ----------------------------------------------------------------
 
 
-class Readiness(BaseModel):
-    sleep: int = Field(ge=1, le=5)
-    stress: int = Field(ge=1, le=5)
-    soreness: int = Field(ge=1, le=5)
-
-
 class SessionStart(BaseModel):
     id: str | None = Field(default=None, description="Client-generated UUID (idempotency)")
     program_day_id: int
-    readiness: Readiness | None = None
 
 
 class PrevSet(BaseModel):
@@ -252,7 +245,6 @@ class SessionOut(ORM):
     started_at: datetime
     finished_at: datetime | None
     source: str
-    readiness: Readiness | None
     plan: list[PlanItem]
     sets: list[SetOut]
     changes: list[Change]

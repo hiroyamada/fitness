@@ -162,10 +162,9 @@ def test_written_plan_keeps_sets_and_never_deloads(db: Session, client: TestClie
     assert prog["days"][0]["exercises"][0]["notes"] == NOTE
 
     for _week in range(6):  # past where a generated program would deload
-        for _ in prog["days"]:
-            today = client.get("/today").json()
-            assert today["is_deload_week"] is False
-            s = start(client, today["day"]["id"])
+        for day in prog["days"]:
+            assert client.get("/today").json()["is_deload_week"] is False
+            s = start(client, day["id"])
             log_plan(client, s, "mid")
             assert client.post(f"/sessions/{s['id']}/finish").status_code == 200
 

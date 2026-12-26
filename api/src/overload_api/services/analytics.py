@@ -4,14 +4,13 @@ from __future__ import annotations
 
 from collections import defaultdict
 from datetime import date, datetime, timedelta
-from zoneinfo import ZoneInfo
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from overload_api.db import now
 from overload_api.engine.e1rm import e1rm
-from overload_api.models import Exercise, LoggedSet, Profile, WorkoutSession
+from overload_api.models import Exercise, LoggedSet, WorkoutSession
 from overload_api.schemas import (
     E1rmPoint,
     ExerciseHistoryEntry,
@@ -20,21 +19,13 @@ from overload_api.schemas import (
     SetOut,
     VolumePoint,
 )
+from overload_api.services.timezone import user_tz, week_start
 
 SECONDARY_WEIGHT = 0.5
 
 
-def _tz(db: Session) -> ZoneInfo:
-    p = db.get(Profile, 1)
-    try:
-        return ZoneInfo(p.timezone if p else "UTC")
-    except (KeyError, ValueError):
-        return ZoneInfo("UTC")
-
-
-def _week_start(dt: datetime, tz: ZoneInfo) -> date:
-    d = dt.astimezone(tz).date()
-    return d - timedelta(days=d.weekday())
+_tz = user_tz
+_week_start = week_start
 
 
 def _working_rows(

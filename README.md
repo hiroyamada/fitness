@@ -9,7 +9,6 @@ It is a personal single-user project, built to ship a complete product slice end
 - **Onboarding and program generation.** Goal, experience, days per week, session length and equipment produce a split (full body, upper/lower, PPL) filled by movement pattern from a seeded exercise catalog.
 - **Double progression with explanations.** After each session the engine decides load, reps and sets per exercise, and returns a human-readable reason ("all sets hit 12 reps at RIR 1, +2.5 kg"). Misses back off after two in a row.
 - **Mesocycle volume progression and deload.** Weekly sets per muscle ramp up when performance holds, with a deload week at the end of each block.
-- **Readiness check-in.** Sleep, stress and soreness scale the day's volume and add reserve, never exceeding the plan.
 - **Workout logger.** Pre-filled set rows, custom number pad, rest timer that survives backgrounding, warm-up and drop sets, supersets, replace an exercise mid-workout, pick any day left in the week.
 - **Offline logging.** Sets are saved locally and synced through a persisted outbox with idempotent writes.
 - **Progress.** Weekly sets per muscle and estimated 1RM trends per lift, drawn with hand-rolled SVG charts.
@@ -39,7 +38,7 @@ flowchart LR
     CC[Claude Code / Desktop] --> MCP
 ```
 
-**Backend (`api/`).** Routers are HTTP only, services orchestrate transactions and queries, and `engine/` is a pure-Python core (generator, double progression, volume, readiness, e1RM) with no database or web imports. SQLAlchemy 2.0 with Alembic migrations; SQLite in WAL mode.
+**Backend (`api/`).** Routers are HTTP only, services orchestrate transactions and queries, and `engine/` is a pure-Python core (generator, double progression, volume, e1RM) with no database or web imports. SQLAlchemy 2.0 with Alembic migrations; SQLite in WAL mode.
 
 **App (`app/`).** Expo Router screens under `src/app`, a logger feature (`features/logger`) with a reducer for in-session state, TanStack Query for server state, and design tokens in `theme/tokens.ts`. The API client is generated from the FastAPI OpenAPI schema (`openapi-typescript` + `openapi-fetch`), so request and response types are checked across the language boundary.
 

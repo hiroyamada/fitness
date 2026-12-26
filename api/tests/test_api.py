@@ -149,16 +149,6 @@ def test_start_resumes_active_session(client: TestClient) -> None:
     assert client.get("/today").json()["active_session_id"] is None
 
 
-def test_low_readiness_trims_sets(client: TestClient) -> None:
-    prog = onboard(client)
-    day = prog["days"][0]
-    s = start(client, day["id"], readiness={"sleep": 1, "stress": 5, "soreness": 5})
-    planned = {e["id"]: e["sets"] for e in day["exercises"]}
-    for item in s["plan"]:
-        assert item["sets"] <= planned[item["program_exercise_id"]]
-    assert any(item["sets"] < planned[item["program_exercise_id"]] for item in s["plan"])
-
-
 def test_swap_exercise_resets_load(client: TestClient) -> None:
     prog = onboard(client)
     pe = prog["days"][0]["exercises"][0]
@@ -291,3 +281,44 @@ def test_vercel_without_password_fails_closed(client: TestClient, monkeypatch: A
     monkeypatch.setenv("VERCEL", "1")
     assert client.get("/profile").status_code == 401
     assert client.post("/auth/login", json={"password": ""}).status_code == 503
+
+
+def test_checks_reset_each_calendar_week(client: TestClient) -> None:
+    from datetime import timedelta
+
+    from overload_api.db import SessionLocal
+    from overload_api.models import WorkoutSession
+
+    prog = onboard(client, days_per_week=2)
+    first = prog["days"][0]
+    s = start(client, first["id"])
+    log_plan(client, s, "mid", load=30)
+    client.post(f"/sessions/{s['id']}/finish")
+    days = client.get("/program").json()["days"]
+    assert [d["done_this_week"] for d in days] == [True, False]
+    assert client.get("/today").json()["day"]["id"] == days[1]["id"]
+
+    # The same workout a week earlier no longer counts: the checks start over.
+    with SessionLocal() as db:
+        ws = db.get(WorkoutSession, s["id"])
+        assert ws is not None and ws.finished_at is not None
+        ws.started_at -= timedelta(days=8)
+        ws.finished_at -= timedelta(days=8)
+        db.commit()
+        started = ws.started_at
+    days = client.get("/program").json()["days"]
+    assert not any(d["done_this_week"] for d in days)
+    assert client.get("/today").json()["day"]["id"] == first["id"]
+
+    # The history list filters by start time, for the calendar.
+    q = {"since": (started - timedelta(hours=1)).isoformat()}
+    assert [
+        x["id"]
+        for x in client.get(
+            "/sessions", params={**q, "until": (started + timedelta(hours=1)).isoformat()}
+        ).json()
+    ] == [s["id"]]
+    assert (
+        client.get("/sessions", params={"since": (started + timedelta(hours=1)).isoformat()}).json()
+        == []
+    )

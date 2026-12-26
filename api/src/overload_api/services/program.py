@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+from datetime import datetime, time, timedelta
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
+from overload_api.db import now
 from overload_api.engine.generator import Experience, GenProfile, Goal, generate
 from overload_api.models import (
     Exercise,
@@ -16,6 +19,7 @@ from overload_api.models import (
 )
 from overload_api.schemas import ProgramDayOut, ProgramExercisePatch, ProgramOut
 from overload_api.services.catalog import library, training_history
+from overload_api.services.timezone import user_tz, week_start
 
 
 class NotFound(Exception):
@@ -77,7 +81,9 @@ def generate_program(db: Session, profile: Profile) -> Program:
     return result
 
 
-def done_day_ids(db: Session, p: Program) -> set[int]:
+def program_week_day_ids(db: Session, p: Program) -> set[int]:
+    """Days finished in the program's current week. This drives the week counter, which only
+    matters for generated programs (their volume steps up week to week, then deloads)."""
     day_ids = [d.id for d in p.days]
     rows = db.scalars(
         select(WorkoutSession.program_day_id).where(
@@ -85,6 +91,22 @@ def done_day_ids(db: Session, p: Program) -> set[int]:
             WorkoutSession.mesocycle == p.mesocycle,
             WorkoutSession.week == p.current_week,
             WorkoutSession.finished_at.is_not(None),
+        )
+    )
+    return {d for d in rows if d is not None}
+
+
+def done_day_ids(db: Session, p: Program) -> set[int]:
+    """Days finished this calendar week (Monday to Sunday in the user's time zone). The
+    checkmarks reset every Monday, whether or not every day got done."""
+    tz = user_tz(db)
+    start = datetime.combine(week_start(now(), tz), time.min, tz)
+    rows = db.scalars(
+        select(WorkoutSession.program_day_id).where(
+            WorkoutSession.program_day_id.in_([d.id for d in p.days]),
+            WorkoutSession.finished_at.is_not(None),
+            WorkoutSession.started_at >= start,
+            WorkoutSession.started_at < start + timedelta(days=7),
         )
     )
     return {d for d in rows if d is not None}

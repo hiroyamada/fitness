@@ -56,7 +56,7 @@ function WrittenPlanCard({ p }: { p: Program }) {
     <Card style={{ gap: space.sm }}>
       <View style={ui.between}>
         <Text variant="label" tone="muted">
-          WEEK {p.current_week}
+          THIS WEEK · {p.days.filter((d) => d.done_this_week).length}/{p.days.length} DONE
         </Text>
         <Badge label="YOUR PLAN" />
       </View>
@@ -69,7 +69,7 @@ function WrittenPlanCard({ p }: { p: Program }) {
           </Text>
         ))}
       <Text variant="caption" tone="faint">
-        Sets stay as written. Weight or reps go up after a session once you hit the top of the range.
+        Sets stay as written. Weight or reps go up after a session once you hit the top of the range. Checks reset every Monday.
       </Text>
     </Card>
   );

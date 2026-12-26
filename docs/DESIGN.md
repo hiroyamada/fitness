@@ -19,7 +19,7 @@ Core loop: **onboard → generate a program → log a workout → engine adapts 
 | F2 | Program generation: split + exercises + sets/reps/rest per day | ✅ (rule-based) |
 | F3 | Workout logger: weight, reps, RIR per set; rest timer; warm-up/drop sets; supersets | ✅ |
 | F4 | Progression engine: next-session load/reps/sets from performance | ✅ |
-| F5 | Readiness check-in (sleep, stress, soreness) scales the day's volume | ✅ |
+| F5 | Readiness check-in (sleep, stress, soreness) scales the day's volume | Removed Dec 2026 (unused) |
 | F6 | Progress: weekly sets per muscle, e1RM trend per lift | ✅ |
 | F7 | Custom exercises, reorder, swap exercise | ✅ |
 | F8 | LLM features: "generate a one-off 45-min workout", "swap for something knee-friendly" | ✅ (weekly summary not built) |
@@ -71,11 +71,9 @@ Program(id, user_id, split_type, status, created_at)
                             superset_group?, rep_min, rep_max, target_rir,
                             rest_sec, sets, target_load_kg?)
 
-WorkoutSession(id, user_id, planned_workout_id?, started_at, finished_at, readiness_id?)
+WorkoutSession(id, user_id, planned_workout_id?, started_at, finished_at)
  └─ LoggedSet(id, session_id, exercise_id, set_index, set_type /* warmup|working|drop */,
               load_kg, reps, rir?, completed_at)
-
-ReadinessCheckin(id, user_id, date, sleep 1-5, stress 1-5, soreness{muscle: 1-5})
 ```
 
 Notes
@@ -106,13 +104,10 @@ Also compute **e1RM** per set (Epley: `w * (1 + reps/30)`, adjusted by RIR → `
 
 ### 4.2 Volume progression per muscle (mesocycle)
 - Start each muscle at a conservative weekly set count (e.g. 8–10 sets/week, lower for beginners).
-- Each week, per muscle: if performance held/improved **and** soreness ≤ 3 → +1–2 sets; if performance dropped → hold; if dropped two weeks running → trigger early deload.
+- Each week, per muscle: if performance held/improved → +1–2 sets; if performance dropped → hold; if dropped two weeks running → trigger early deload.
 - Week 5 = **deload**: ~50% sets, same loads, RIR +2.
 
-### 4.3 Readiness modifier (per session)
-`score = f(sleep, stress, soreness_for_today's_muscles)` → multiplier on sets (e.g. 0.7–1.0) and +1 RIR when low. Never auto-increases above plan.
-
-### 4.4 Program generation (rule-based first)
+### 4.3 Program generation (rule-based first)
 `(days_per_week, experience, equipment, session_minutes) → split` (full body ≤3 days, upper/lower 4, PPL 5–6) → fill slots by movement pattern (squat, hinge, h-push, v-push, h-pull, v-pull, isolation) from the exercise library filtered by equipment → sets from a time budget.
 
 **Make the engine explainable**: every change returns a `reason` string ("All sets hit 12 reps at RIR 1 → +2.5 kg"). Show it in the UI. Huge UX win, and great for testing.
@@ -124,8 +119,7 @@ Also compute **e1RM** per set (Epley: `w * (1 + reps/30)`, adjusted by RIR → `
 ```
 POST /onboarding                    → Profile + generated Program
 GET  /program/current               → mesocycle, weeks, workouts
-GET  /workouts/next                 → today's PlannedWorkout (readiness-adjusted)
-POST /readiness                     → ReadinessCheckin
+GET  /workouts/next                 → today's PlannedWorkout
 POST /sessions                      → start session
 POST /sessions/{id}/sets            → log a set (idempotency key from client)
 PATCH /sessions/{id}/sets/{set_id}
@@ -147,7 +141,7 @@ Why Expo: TypeScript all the way, file-based routing, real native modules (hapti
 
 Screens (Expo Router, tab bar: Today · Program · Progress · Profile)
 1. **Onboarding** — full-screen paged wizard, big tap targets, animated progress bar.
-2. **Today** — readiness check-in (three sliders with haptic ticks) → hero card for the next workout → "Start".
+2. **Today** — hero card for the next workout → "Start".
 3. **Logger** (modal stack, the core screen):
    - Exercise cards; set rows pre-filled with targets; **tap the checkmark to complete** (haptic + row animates to done state).
    - Swipe a set row left to delete, right to duplicate; long-press to mark drop set.
@@ -227,7 +221,7 @@ M1 first is deliberate: the engine is the riskiest, most interview-relevant logi
 
 ## 11. As built (Dec 2026)
 
-- Done: everything in v1 (F1–F7). Program generation, double progression with deload, readiness check-in, mesocycle/volume progression, offline logger with outbox sync, progress analytics, PUSH history import.
+- Done: everything in v1 (F1–F7, except F5, since removed). Program generation, double progression with deload, mesocycle/volume progression, offline logger with outbox sync, progress analytics, PUSH history import.
 - Logger sync: per-set idempotent `PUT /sessions/{id}/sets/{client_uuid}`; the outbox lives in AsyncStorage, coalesces edits per set and retries with backoff. Finish drains it first, so a summary never misses a set.
 - AI (F8), built Dec 2026 on Claude (`claude-opus-5-5`, structured outputs, server-side refusal fallbacks):
   - **Plan a workout**: free-text request ("upper body, sore knee, 45 min") → `POST /ai/workout` returns a proposal; `POST /sessions/custom` starts it. Custom sessions record history and PRs but never touch program targets.

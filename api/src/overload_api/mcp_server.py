@@ -69,7 +69,7 @@ def _plan_view(db: Session, p: Program) -> dict[str, Any]:
         "name": p.name or f"{p.split.replace('_', ' ').title()} (generated)",
         "notes": p.notes,
         "written_plan": not p.adaptive_volume,
-        "week": p.current_week,
+        "week": p.current_week if p.adaptive_volume else None,
         "deload_week": is_deload_week(p),
         "next_day": nxt.name if nxt else None,
         "days": [
